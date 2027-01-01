@@ -1,0 +1,21 @@
+.map{background:#d1f7ff;padding-top:env(safe-area-inset-top)!important}
+.reef,.aquarium{position:relative;isolation:isolate;overflow:hidden}
+.reef:before,.aquarium:before{content:"";position:absolute;inset:0;background:url(sea.webp) center/cover;filter:hue-rotate(var(--h,0deg));z-index:-1}
+.reef header{background:#063956ee;border-radius:0 0 22px 22px;color:white;display:flex;justify-content:space-between;align-items:center;padding:7px 12px;text-align:center}
+.reef h2{font-size:18px;margin:0}.arrow{background:#ffffff20;width:44px;font-size:24px;line-height:1}
+.trail{position:relative}.trail>svg{width:100%;height:100%;position:absolute}
+.stone{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:72px;height:60px;color:#294965;font-size:23px;box-shadow:0 7px #6697a9,0 11px 10px #02356155,inset 0 0 0 5px #ffffff99}
+.stone:active{transform:translate(-50%,-40%)}.stone span{position:absolute;top:104%;left:50%;transform:translateX(-50%);font-size:12px;color:white;background:#053652;white-space:nowrap;border-radius:14px;padding:0 10px}
+.clear{color:white;background:#059889;box-shadow:0 7px #035962}.clear span{color:#ffdc64}
+.ready{background:#ff6049;box-shadow:0 7px #aa3225,0 0 0 5px white;color:white}
+.island,.tabs{display:flex;gap:8px;align-items:center;justify-content:center}.island{padding:6px 10px 20px}
+.isle{background:#ffcf58;border-bottom:4px solid #ab662a}.isle+.isle{background:white;border-color:#5989a5}
+.topic{text-align:center;padding:15px;background:#e8fbff;border-radius:16px}.topic .pet{width:34cqw}
+.tip{display:flex;gap:14px;align-items:center}.tip svg{width:18%;flex:none}.example{background:#e5fbf7;padding:14px;border-radius:15px}.example strong{display:block;font-size:22px;color:#006e70}
+.tabs{padding:10px 6px}.tabs button{flex:1;padding:7px 4px;background:#e1f3fa;border-radius:20px;font-size:14px;min-width:0}.tabs .picked,.tabs .draw{background:#005d68;color:white;margin:0;border-bottom:3px solid #073e54}.tabs button:disabled{opacity:.65}
+.shelf h2 svg{width:25px;margin-left:auto}.catchgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.catchgrid>div{background:white;border-radius:15px;padding:4px;display:grid;grid-template-columns:1fr 2fr;align-items:center}.catchgrid small{grid-column:span 2}.catchgrid.one{display:block}.catchgrid.one>div{display:block;padding:18px}.one .pet{display:block;width:55cqw;margin:auto}
+.prize.rank3{background:#ffdc88}.prize.rank4{background:#abafff}
+.pass{background:white;padding:15px;border-radius:20px;border:2px solid #41819c;box-shadow:0 4px #94c6ce}.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:3px;margin-bottom:14px}.cal div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1.05;background:#e7f6f8}.cal .stamp{background:#00806b;color:white}.cal small{line-height:1}
+.aquarium{height:105cqw;display:grid;place-items:center;border-radius:20px}.pool{width:55%;box-shadow:0 5px #185d73}.pool:nth-child(2){margin-left:28%}.sea1{--h:27deg}.sea2{--h:61deg;background:#0c2054}.sea2:before{opacity:.65}
+.swimmer,.orn{position:absolute;background:transparent;padding:0}.orn{transform:translate(-50%,-50%);color:#ffce64;text-shadow:0 2px 3px navy;line-height:1}.swimmer .pet{width:18cqw}.petart{display:inline-block;position:relative}.petart b{position:absolute;left:38%;top:-12%;color:#ffad0f;font-size:1.5em;text-shadow:0 2px #173b66}.finalform{filter:drop-shadow(0 0 7px #ffc43b)}
+@media(prefers-reduced-motion:no-preference){.dance,.swimmer,.topic .pet{animation:float 3s ease-in-out infinite alternate}.ready{animation:breathe 2s infinite alternate}.slides,.pass{animation:enter .25s ease-out}@keyframes float{to{translate:0 -6px;rotate:5deg}}@keyframes breathe{to{box-shadow:0 7px #aa3225,0 0 0 8px #ffffffaa}}@keyframes enter{from{translate:0 10px;opacity:.4}}}
