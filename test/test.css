@@ -62,3 +62,68 @@ main.page>header{background:#082749;padding:calc(14px + env(safe-area-inset-top)
  .home .dailybar{padding-block:3px 6px}
  .home .primary{margin-bottom:3px}
 }
+
+/* Curricular map & field guide */
+.chapterName{background:transparent;color:white;line-height:1.45;padding:4px;min-width:0;font-size:clamp(14px,4.4cqw,19px);flex:1}
+.chapterName small{color:#c5f6fa;font-size:12px}
+.reef:before{filter:hue-rotate(var(--h)) brightness(var(--shade))}
+.shoal{position:absolute;top:25%;right:6%;pointer-events:none}
+.shoal .pet{width:28cqw;filter:drop-shadow(0 5px 6px #00507533)}
+.stone{padding:0;line-height:1.3}
+.stone span{padding:4px 10px}
+.stone.shut{background:#cfecf1;color:#52728a}
+.stone.boss{width:84px;height:71px;border:4px double #ffb32d;font-size:32px}
+.formula{display:grid;gap:8px;align-items:center;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);text-align:center;font-size:14px}
+.formula span,.formula strong{padding:9px 5px;border-radius:12px;background:#ddf4ff}
+.formula strong{grid-column:1/-1;background:#125471;color:white;font-size:17px}
+.foe{display:flex;gap:12px;align-items:center;padding:8px 15px;background:#143559;color:#fff;border-radius:15px}
+.foe .pet{width:20cqw}.foe>div{flex:1}.foe .bar{background:#79f4de}
+.hint summary{color:#01606a}.hint{font-size:14px}
+.ticket strong{font-size:clamp(15px,4.55cqw,21px);line-height:1.35;overflow-wrap:anywhere}
+.ticket div{min-width:0}.home .hero{min-height:64cqw;flex-basis:64cqw}
+.machine{position:relative;background:#b0eeff}
+.machine>svg{width:100%;height:100%}.theme1>svg{filter:hue-rotate(24deg)}.theme2>svg{filter:hue-rotate(-38deg)}
+.handle{position:absolute;top:55%;left:42%;width:15%;height:22%;background:none;border-radius:50%}
+.handle:not(:disabled){border:2px solid #fff7;box-shadow:0 0 0 4px #fff4}
+.store .counter .tabs .draw{width:auto;display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font-size:16px}
+.counter small{font-size:12px}.store .counter{padding:0 0 10px}
+.prize.rank1{background:#b4e5fe}.prize.rank2{background:#cfc6ff}.prize.rank4{background:#142756;color:#fff}
+.rank4 .plain{color:#fff}.catchgrid{color:#092148}.catchgrid.one .pet{width:53cqw}
+.prize:before{content:'';position:absolute;width:170%;aspect-ratio:1;background:repeating-conic-gradient(#ffffff3d 0 7deg,transparent 8deg 19deg);border-radius:50%;pointer-events:none}
+.rank0:before{display:none}.rank4:before{background:repeating-conic-gradient(#75fbe544 0 5deg,#e184fb55 5deg 10deg,transparent 12deg 24deg)}
+.filters{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}
+.filters button{flex:auto;padding:6px;min-height:36px;font-size:12px;background:#fff;border:1px solid #c7e1e8}
+.filters .selected{background:#10385e;color:white}
+.pets{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}.pets button{font-size:clamp(11px,3.1cqw,14px);line-height:1.3;display:flex;flex-direction:column;align-items:center}
+.pets button small:last-child{margin-top:auto;padding-top:5px}
+.pet.variant{background:none;position:relative;display:inline-block;line-height:0}
+.pet.variant>.pet{display:block;width:100%;height:100%;margin:0;filter:hue-rotate(var(--shift)) saturate(1.55)}
+.pet.myth>.pet{filter:hue-rotate(var(--shift)) drop-shadow(0 0 4px #9b65ff) saturate(1.6)}
+.myth i{position:absolute;top:11%;right:10%;color:#ffe579;text-shadow:0 1px 5px #3e007e;font-size:1.6em}
+.finalform:after{content:'✦';color:#ffcc4d;position:absolute;right:4%;top:14%;text-shadow:0 1px 3px navy}
+.finalform .petart{transform:scale(1.04)}
+.sea3:before{filter:brightness(.68) saturate(1.8) hue-rotate(32deg)}.sea4:before{filter:brightness(.45) hue-rotate(74deg)}
+.swimmer{min-height:0}.aquarium .swimmer .petart{display:block}.swimmer .petart b{top:7%;line-height:1}
+.passport{color:white;background:#092748 url(sea.webp) center 85%/cover;background-blend-mode:multiply;position:relative;overflow:hidden}
+.passport>.pet{width:20cqw;position:absolute;right:14px;top:12px}
+.passport h2{margin:4px 0}
+.months,.medals{display:grid;text-align:center;gap:4px;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;font-size:11px}
+.months{margin-top:12px}.months i{display:block;background:#6ce9da;border-radius:4px;margin:0 auto;width:65%;min-height:2px}
+.medals{grid-template-columns:repeat(3,1fr);margin:10px 0 20px;gap:8px}
+.medals div{display:grid;gap:3px;background:white;color:#4a6876;border-radius:16px;padding:9px 0;font-size:14px}
+.medals b{width:37px;margin:auto;border-radius:50%;font-size:20px;background:#e2eef0;color:#7995ad;border:2px dashed}
+.medals .won b{color:#905807;background:#ffdb68;border:2px solid #e89b31;box-shadow:0 3px #b46d14}
+@media(prefers-reduced-motion:no-preference){
+.shoal,.foe>.pet{animation:float 3.6s ease-in-out infinite alternate}
+.reef:after,.aquarium:after,.openSea:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 14% 12%,transparent 3px,#fff8 4px,transparent 5px),radial-gradient(circle at 84% 35%,#fff6 2px,transparent 3px);background-size:100% 175px;animation:bubbles 12s linear infinite}
+@keyframes bubbles{to{background-position:0 -175px}}
+@keyframes sway{to{transform:rotate(var(--tilt)) translateY(-4%)}}
+.petart.dance,.buddy .petart{animation:sway var(--speed) ease-in-out infinite alternate}
+@keyframes glow{to{filter:brightness(1.15)}}
+.home .habitat{animation:glow 5s ease-in-out infinite alternate}
+.prize:before{animation:rays 24s linear infinite}@keyframes rays{to{transform:rotate(360deg)}}
+.page,.store,.map{animation:enter .18s ease-out}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.capsule{display:none}}
+
+.recap span{grid-column:1/-1}.page .bar{height:8px;border-radius:9px;margin:5px 0 12px;background:#16aa9f}.foe .bar{background:#6af5cf}.map .dock{padding-bottom:12px}

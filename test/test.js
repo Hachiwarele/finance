@@ -14,11 +14,14 @@ function save(){
 const date=()=>new Date(Date.now()+9*36e5).toISOString()
 const today=()=>Math.floor((Date.parse(date().slice(0,10))-Date.UTC(2027,0,1))/864e5)
 const names=['自動','朝','昼','夕方','夜','深夜']
-const count=()=>Object.keys(state.scores).length
-const done=i=>i in state.scores
+const count=()=>Object.values(state.scores).filter(n=>n>=4).length
+const done=i=>(state.scores[i]||0)>=4
 const dayKey=()=>date().slice(0,10)
 const dayAt=n=>new Date(Date.parse(dayKey())-864e5*n).toISOString().slice(0,10)
-const nextLesson=()=>lessons.findIndex((_,i)=>i>=state.jump&&!done(i))
+const nextLesson=()=>{
+ const next=lessons.findIndex((_,i)=>i>=state.jump&&!done(i))
+ return next<0?lessons.findIndex((_,i)=>!done(i)):next
+}
 const dailyDone=()=>state.tasks.includes(dayKey())
 function upgrade(){
  if(!state.logins){
@@ -110,10 +113,9 @@ function home(){
  show(`<div style="--lx:${lx}%;--sea:${sea};--sky:${sky};--ink:${night?'white':'#071b43'};--paper:${night?'#052153':'white'}" class="home tone${n}">
  <div class="hud">${wordmark(n)}<button class="gear" aria-label="設定" onclick="settings()">${icon(6)}</button><div class="wallet"><b>${icon(7)} ${state.coins}</b><b>${icon(8)} ${state.points}</b></div><div class="level">Lv.${1+Math.floor(count()/3)} <progress value="${count()%3}" max="3"></progress></div></div><div class="hero">
  ${habitat(img,x)}</div>
- <div>${dailyBar()}<div class="ticket"><b>No.${num(i)}<br>/ ${lessons.length}</b><div>第1章　${d?'修了':'第'+(i+1)+'講'}<strong>${d?'最後の講まで到達！':lessons[i].title}</strong></div></div>
+ <div>${dailyBar()}<div class="ticket"><b>No.${num(i)}<br>/ ${lessons.length}</b><div>第${chapterOf(i)+1}章　${d?'修了':'第'+(i+1)+'講'}<strong>${d?'最後の講まで到達！':lessons[i].title}</strong></div></div>
  ${btn(d?'復習する':count()?'続きから ▶':'学習する ▶',d?'study()':'lesson('+i+')',d?'primary mint':'primary')}</div></div>`,0,'')
 }
-const units=['お金が増える仕組み','暮らしの予算','物価と為替','資産配分と株価','値下がりと配当','企業の利益','海辺の水族館・修了試験']
 const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円'
 function sim(){
  const a=+$('#rate').value,b=+$('#years').value,p=1e6*(1+a*b/100),c=1e6*(1+a/100)**b
@@ -122,7 +124,7 @@ function sim(){
 }
 let queue,pos,score,current,options,locked
 function getQ(id){
- const [i,j]=id.split('-').map(Number),q=j===5?plus[i]:lessons[i].qs[j]
+ const [i,j]=id.split('-').map(Number),q=i<31&&j===5?plus[i]:lessons[i].qs[j]
  if(q.length===6)return q
  const [,v,u]=q[1].match(/^(-?[\d.]+)(.*)$/),n=Number(v),step=Math.abs(n)>=100?10:Math.abs(n)>=1?1:0.1
  const alt=[...new Set([n*2,n/2,n+step,n+2*step,n+3*step,n+4*step].map(a=>+a.toFixed(2)).filter(a=>a!==n&&(!Number.isInteger(n)||Number.isInteger(a))))].slice(0,3)
@@ -136,12 +138,12 @@ async function restore(file){
  if(!file)return
  try{
  const s=JSON.parse(await file.text()),valid=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max
- if(!valid(s.theme,5)||!valid(s.coins,1e8)||!valid(s.clock,Date.now()+600000)||!Array.isArray(s.days)||!s.days.every(d=>/^\d{4}-\d\d-\d\d$/.test(d))||!s.owned.every(i=>valid(i,23))||!s.mistakes.every(x=>typeof x==='string'&&/^(\d|[12]\d|30)-[0-5]$/.test(x))||Array.isArray(s.scores)||!Object.entries(s.scores).every(([k,v])=>String(+k)===k&&valid(+k,30)&&valid(v,5)))throw Error()
+ if(!valid(s.theme,5)||!valid(s.coins,1e8)||!valid(s.clock,Date.now()+600000)||!Array.isArray(s.days)||!s.days.every(d=>/^\d{4}-\d\d-\d\d$/.test(d))||!s.owned.every(i=>valid(i,199))||!s.mistakes.every(x=>typeof x==='string'&&/^\d{1,3}-\d{1,2}$/.test(x)&&+x.split("-")[0]<365&&+x.split("-")[1]< (+x.split("-")[0]<31?6:15))||Array.isArray(s.scores)||!Object.entries(s.scores).every(([k,v])=>String(+k)===k&&valid(+k,364)&&valid(v,5)))throw Error()
  if(new Set(s.owned).size!==s.owned.length||!Array.isArray(s.owned)||!Array.isArray(s.mistakes))throw Error()
  if(s.logins!==undefined&&(![s.tasks,s.logins].every(a=>Array.isArray(a)&&a.every(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)))||!s.history||!Object.values(s.history).every(n=>valid(n,1e6))))throw Error()
  if(s.trial){
    if(s.trial!==1||!s.tanks||!s.quests||!s.passed||!s.copies||!s.schedule||!s.history||!s.music||!s.attempts)throw Error()
-   JSON.stringify(s,(k,v)=>{if(typeof v==='string'&&!/^[0-9-]+$/.test(v))throw Error();return v})
+   JSON.stringify(s,(k,v)=>{if(typeof v==='string'&&!/^[0-9_-]+$/.test(v))throw Error();return v})
   }
   if(confirm('現在の記録をバックアップの内容に置き換えますか？')){state=s;upgrade();initTrial();login();save();home()}
  }catch{alert('マネリウムのバックアップを確認してください。')}
@@ -169,7 +171,7 @@ function rescue(){
 }
 function missions(){
  const q=todayData()
- return [['授業を1コマ合格',q.lessons,1,'study()'],['3問連続で正解',q.best,3,'dailyQuiz()'],state.mistakes.length?['苦手を1問克服',q.fixed,1,'review()']:q.fixed?['見直し完了',1,1,'dailyQuiz()']:['合計5問正解',q.right,5,'dailyQuiz()']]
+ return [['授業を1コマ合格',q.lessons,1,'study()'],['3問連続で正解',q.best,3,'dailyQuiz()'],q.claimed.includes(2)?['ミッション達成',1,1,'dailyQuiz()']:state.mistakes.length?['苦手を1問克服',q.fixed,1,'review()']:q.fixed?['見直し完了',1,1,'dailyQuiz()']:['合計5問正解',q.right,5,'dailyQuiz()']]
 }
 function pay(){
  const d=todayData()
@@ -186,30 +188,9 @@ function challenge(){
 }
 const unlocked=i=>done(i)||i<=Math.max(state.jump,nextLesson())
 function isLocked(i){return !unlocked(i)}
-const stars=i=>!done(i)?'':state.scores[i]===5?'★★★':state.scores[i]===4?'★★':'★'
-function study(unit=Math.floor(Math.max(0,nextLesson())/5)){
- region=unit
- const first=unit*5,chunk=lessons.slice(first,first+5),id=nextLesson()
- const steps=chunk.map((l,j)=>{
- const i=first+j,x=[49,30,37,65,55][j]
- const label=isLocked(i)?'未解放':done(i)?stars(i):i===id?'次はここ':'挑戦'
- return `<button aria-label="第${i+1}講 ${l.title}" class="stone ${done(i)?'clear':isLocked(i)?'shut':'ready'}" style="left:${x}%;top:${53+94*j}px" onclick="${isLocked(i)?'gate('+i+')':'lesson('+i+')'}"><b>${i===30?'⚓':i+1}</b><span>${label}</span></button>`
- }).join('')
- const end=first+chunk.length
- const complete=chunk.every((_,j)=>done(first+j))
- const jump=id>=0&&first>id&&first>state.jump
- show(dailyBar()+`<section class="reef" style="--h:${unit*17}deg"><header>${btn('‹','study('+Math.max(unit-1,0)+')','arrow')}<div><small>第1章　海域 ${unit+1} / 7</small><h2>${units[unit]}</h2></div>${btn('›','study('+Math.min(unit+1,6)+')','arrow')}</header>
- <div class="trail" style="height:${94*chunk.length+25}px">${chunk.length>1?'<svg viewBox="0 0 100 495" preserveAspectRatio="none"><path d="M49 53 C26 113 20 196 37 241 S79 322 55 429" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10" vector-effect="non-scaling-stroke"/></svg>':''}${steps}</div>
- <div class="island">${jump?btn('飛び級テスト','gate('+first+')','isle'):btn(state.chests.includes(unit)?'宝箱 ✓':complete?'宝箱を開ける':'宝箱　'+chunk.filter((_,j)=>done(first+j)).length+'/'+chunk.length,'chest('+unit+')','isle')}
- ${unit<6?btn('次の海域 ›','study('+(unit+1)+')','isle'):''}</div></section><div class="dock">`+
- (end%10===0?btn('中間試験　'+end+'講まで','exam('+(end-1)+',-5)'):'')+
- (state.chests.includes(unit)?btn('寄り道　海底の宝探し','exam('+(end-1)+',-6)'):'')+
- (chunk.every((_,j)=>state.scores[first+j]===5)?btn('秘密の海域　満点への挑戦','exam('+(end-1)+',-7)'):'')+
- (state.mistakes.length?btn('苦手を復習　'+state.mistakes.length+'問','review()'):'')+
- '<details><summary>授業一覧</summary>'+lessons.map((l,i)=>btn((i+1)+'　'+l.title+' '+stars(i),isLocked(i)?'gate('+i+')':'lesson('+i+')')).join('')+'</details><details><summary>全12章の予定</summary>'+yearPlan.map((x,j)=>'<p>'+x+(j?'（準備中）':'')+'</p>').join('')+'</details></div>',1,'map')
-}
+const stars=i=>!done(i)?'':state.scores[i]===5?'★★★':state.repeated?.[i]?'★':'★★'
 function chest(u){
- if(!lessons.slice(u*5,u*5+5).every((_,j)=>done(j+u*5)))return page('海域の宝箱','この海域の全コマに合格すると開きます。'+btn('戻る','study('+u+')'))
+ if(!lessons.slice(starts[u],starts[u+1]).every((_,j)=>done(j+starts[u])))return page('海域の宝箱','この海域の全コマに合格すると開きます。'+btn('戻る','study('+u+')'))
  if(!state.chests.includes(u)){state.chests.push(u);state.coins+=20;state.tickets++;save();tone(880)}
  page('宝箱　開封済み','<article>コイン 20枚 ・ お守り券 1枚</article>'+btn('マップへ','study('+u+')'))
 }
@@ -221,15 +202,15 @@ function gate(i){
 function lesson(i,slide=0){
  if(isLocked(i))return gate(i)
  const l=lessons[i],src=sources[l.ref],question=getQ(i+'-1')
- const slides=['<div class="topic">'+animals[[2,1,4,7,20,5,15][Math.floor(i/5)]]+'</div><p>'+l.story+'</p>',
+ const slides=['<div class="topic">'+animals[[2,1,4,7,20,5,15][zoneOf(i)%7]]+'</div><p>'+l.story+'</p>'+diagram(l),
  '<div class="tip">'+icon(5)+'<p>'+l.key+'</p></div><div class="example">'+question[0]+'<strong>↓　'+question[1]+'</strong>'+question[5]+'</div>',
  i===0?'<b>100万円を運用</b><p>年利 <span id="r"></span><input id="rate" aria-label="年利" type="range" value="5" min="0" max="10" oninput="sim()">期間 <span id="y"></span><input aria-label="期間" id="years" type="range" min="1" max="30" value="2" oninput="sim()"></p><div id="chart"></div>':''].filter(Boolean)
- page(l.title,'<article class="slides">'+slides[slide]+'</article><small>税・手数料を除く仮定の例です。<a target="_blank" rel="noopener" href="'+src[1]+'">参考資料</a></small>'+
+ page(l.title,'<article class="slides">'+slides[slide]+'</article><small>仮定の数値　<a target="_blank" rel="noopener" href="'+src[1]+'">参考資料</a></small>'+
  (slide===slides.length-1?btn('5問に挑戦','start('+i+')','primary'):btn('次へ　›','lesson('+i+','+(slide+1)+')','primary'))+
- (slide?btn('前へ','lesson('+i+','+(slide-1)+')','plain'):'')+btn('マップに戻る','study('+Math.floor(i/5)+')','plain'),1,'第'+(i+1)+'講　 •　'+(slide+1)+' / '+slides.length)
+ (slide?btn('前へ','lesson('+i+','+(slide-1)+')','plain'):'')+btn('マップに戻る','study('+zoneOf(i)+')','plain'),1,'第'+(i+1)+'講　 •　'+(slide+1)+' / '+slides.length)
  if(i===0&&slide===2)sim()
 }
-function start(i){if(lockedLesson(i))return gate(i);current=i;queue=lessons[i].qs.map((_,j)=>i+'-'+j);begin()}
+function start(i){if(lockedLesson(i))return gate(i);current=i;queue=i<31?pool([i]):Array.from({length:5},(_,j)=>i+'-'+(j*3+Math.floor(Math.random()*2)));begin()}
 function lockedLesson(i){return !unlocked(i)}
 function pool(ids){return ids.flatMap(i=>lessons[i].qs.map((_,j)=>i+'-'+j))}
 function shuffled(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -237,21 +218,25 @@ function exam(i,mode){
  if(mode!==-3&&lockedLesson(i))return gate(i)
  current=mode;target=i
  const end=mode===-3?i:i+1
- queue=shuffled(pool(Array.from({length:end},(_,k)=>k))).slice(0,5);begin()
+ const first=mode===-3?Math.max(0,i-10):mode===-6||mode===-7?starts[zoneOf(i)]:chapters[chapterOf(i)]
+ const ids=Array.from({length:end-first},(_,k)=>k+first)
+ queue=shuffled(pool(ids).filter(x=>mode!==-7||+x.split('-')[0]<31||+x.split('-')[1]%3===2)).slice(0,5)
+ if(queue.length<5)queue=shuffled(pool(ids)).slice(0,5)
+ begin()
 }
 function review(){if(!state.mistakes.length)return challenge();current=-1;queue=state.mistakes.slice(0,5);begin()}
 function dailyQuiz(){
  current=-2;challengeDay=dayKey()
  let ids=pool(lessons.map((_,i)=>i).filter(i=>done(i)||(!count()&&!i)))
  ids=[...new Set([...state.mistakes,...shuffled(ids)])]
- const due=id=>state.mistakes.includes(id)?-1:state.schedule[id]?.due||0
+ const due=id=>state.mistakes.includes(id)?-1:state.schedule[id]?.due??Date.parse(dayKey())+.5
  queue=ids.sort((a,b)=>due(a)-due(b)).slice(0,5);begin()
 }
-function begin(){region=Math.floor((current>=0?current:0)/5);wrong=[];pos=score=0;quiz()}
+function begin(){region=zoneOf(+queue[0].split("-")[0]);wrong=[];pos=score=0;quiz()}
 function quiz(){
  locked=false;const q=getQ(queue[pos]);options=shuffled(q.slice(1,5))
- const mode=current>=0?current===30?'海の門 ・ ボス戦':'4問正解で合格':['苦手復習','今日の課題','飛び級','解き直し','中間試験','寄り道','秘密の海域','発展問題'][-current-1]
- page(q[0],'<div id="choices">'+options.map((a,i)=>btn(a,'answer('+i+')')).join('')+btn('わからない','answer(4)','plain')+'</div><div id="feedback"></div>',1,mode+'　'+(pos+1)+' / '+queue.length)
+ const mode=current>=0?lastOf(current)?'海の門 ・ ボス戦':'4問正解で合格':['苦手復習','今日の課題','飛び級','解き直し','中間試験','寄り道','秘密の海域','発展問題','特別授業'][-current-1]
+ page(q[0],bossGauge()+'<div id="choices">'+options.map((a,i)=>btn(a,'answer('+i+')')).join('')+btn('わからない','answer(4)','plain')+hintFor(queue[pos])+'</div><div id="feedback"></div>',1,mode+'　'+(pos+1)+' / '+queue.length)
 }
 function answer(i){
  if(locked)return;locked=true;login()
@@ -261,9 +246,9 @@ function answer(i){
  if(ok){score++;d.right++;d.series++;d.best=Math.max(d.best,d.series);if(old)d.fixed++}
  else{wrong.push(id);state.mistakes.push(id);d.series=0}
  const n=ok&&!old?Math.min(4,(state.schedule[id]?.n||0)+1):0
- state.schedule[id]={n,due:Date.parse(dayKey())+[1,3,7,14,30][n]*864e5}
+ state.schedule[id]={n,due:Date.parse(dayKey())+(old||!ok?1:[1,3,7,14,30][n])*864e5}
  const a=state.attempts[dayKey()]??={total:0,right:0};a.total++;a.right+=Number(ok)
- pay();save();tone(ok?760:235)
+ pay();save();if($('.foe')&&current>=0&&lastOf(current))$('.foe').outerHTML=bossGauge();tone(ok?760:235)
  $('#choices').innerHTML='<article>あなたの答え　'+(options[i]||'わからない')+'</article>'
  $('#feedback').innerHTML='<div class="note '+(ok?'':'bad')+'"><h2>'+(ok?'正解！':'正解は '+q[1])+'</h2>'+q[5]+'</div>'+btn(pos===queue.length-1?'結果を見る':'次の問題','next()','primary')
 }
@@ -279,13 +264,14 @@ function next(){
    unique(state.passed,day);d.lessons++
    state.scores[current]=Math.max(state.scores[current]||0,score)
    msg=stars(current)+'　'+msg
+   if(lastOf(current)){msg='番人クリア！　'+msg;tone(880);tone(1320,.18)}
    const i=current+1
    if(i<lessons.length)actions+=btn('第'+(i+1)+'講へ　›','lesson('+i+')','primary')
-   if(i%5===0||i===31)actions+=btn('宝箱へ','chest('+Math.floor(current/5)+')')
+   if(starts.includes(i)||i===365)actions+=btn('宝箱へ','chest('+zoneOf(current)+')')
    actions+=btn('発展問題に挑戦','advanced('+current+')')
-  }else{msg='あと'+(4-score)+'問で合格';actions=btn('もう一度挑戦','start('+current+')','primary')}
+  }else{if(!done(current))(state.repeated??={})[current]=1;msg='あと'+(4-score)+'問で合格';actions=btn('もう一度挑戦','start('+current+')','primary')}
   state.history[day]=(state.history[day]||0)+1
- }else if(current===-2){
+ }else if(current===-1||current===-4){msg=wrong.length?'あと'+wrong.length+'問':'復習完了 ✓'}else if(current===-2){
   if(challengeDay!==day)msg='日付が変わりました'
   else if(score>=3&&!dailyDone()){state.tasks.push(day);state.coins+=10;msg='今日の課題 ＋10コイン'}
   else msg=dailyDone()?'今日の課題　達成済み':'3問正解で達成'
@@ -296,7 +282,7 @@ function next(){
  }else if(current<=-5){
   const id=current+'_'+target
   if(score===queue.length&&!state.special.includes(id)){state.special.push(id);state.points+=2;msg='満点！ 交換ポイント ＋2'}
-  else msg='初回満点で交換ポイント ＋2'
+  else msg=state.special.includes(id)?'クリア済み ✓':'初回満点で交換ポイント ＋2'
  }
  unique(state.days,day);pay();save()
  page(score+' / '+queue.length+' 問正解','<div class="note">'+msg+'</div>'+ (wrong.length?btn('間違えた'+wrong.length+'問を解き直す','retry()'):'')+actions+btn('マップに戻る','study()')+btn('ホームへ','home()','plain'))
@@ -333,18 +319,20 @@ const plus=[
 ['PBR0.8倍で株価1200円。BPSは？','1500円','960円','1200円','800円','1200÷0.8。'],
 ['売上2倍、営業利益3倍。営業利益率は元の何倍？','1.5倍','2倍','3倍','6倍','3÷2＝1.5。'],
 ['株価1200円、EPS40円、配当36円。PERと配当性向は？','30倍と90%','15倍と45%','30倍と45%','15倍と90%','1200÷40＝30、36÷40＝0.9。']]
-function advanced(i){target=i;current=-8;queue=[i+'-5'];begin()}
+function advanced(i){target=i;current=-8;queue=[i+'-'+(i<31?5:14)];begin()}
 const rarities=['N','R','SR','SSR','UR']
 const grades=[0,0,1,0,2,0,0,3,0,1,1,0,2,3,2,1,3,3,1,2,0,1,2,4]
+populate()
 let banner=0
 function candidates(r){
  const all=grades.flatMap((g,i)=>g===r?[i]:[])
  if(!banner)return all
  const season=Math.floor(((new Date(dayKey()).getUTCMonth()+1)%12)/3)
  const group=banner===1?[0,1,2,8,9,10,12,13,14,23]:[[3,4,7,15,16,17,18,19,20,21,22,23],[0,5,9,10,11,12,16,19,20,21,23],[0,1,2,4,7,8,9,10,13,14,21,23],[1,3,5,6,7,10,11,12,15,18,22,23]][season]
- const favored=all.filter(i=>group.includes(i))
+ const favored=all.filter(i=>(banner!==1||reefIndex===1)&&group.includes(i)||(i>=24&&(banner===1?Math.floor((i-24)/16)===reefIndex||i>=120&&i%6===reefIndex:i%4===season)))
  return favored.length?favored:all
 }
+let reefIndex=1
 function pick(){
  const r=Math.random()*100
  let grade=r<45?0:r<75?1:r<92?2:r<99?3:4
@@ -357,7 +345,7 @@ function pick(){
 function catchOne(i){
  const n=state.copies[i]||0
  state.copies[i]=Math.min(10,n+1)
- if(!n){state.owned.push(i);state.tanks[0].push(i)}
+ if(!n){state.owned.push(i);state.tanks[state.tanks.map(t=>t.length).indexOf(Math.min(...state.tanks.map(t=>t.length)))].push(i)}
  else state.points+=n>=10?5:1
  return n===0?'新発見':n>=10?'交換＋5':'成長 '+(n+1)+'/10'
 }
@@ -370,51 +358,43 @@ function draw(n){
  const results=Array.from({length:n},()=>{const i=pick();return {i,tag:catchOne(i)}})
  state.album=[...results.map(x=>x.i),...state.album].slice(0,60);save()
  const grade=Math.max(...results.map(x=>grades[x.i]))
- tone(300);setTimeout(()=>{
+ tone(300);tone(390,.14);tone(250,.31);setTimeout(()=>{
  if(!stage.isConnected)return
- show('<section class="prize roll rank'+grade+'"><div class="capsule"></div><div class="reveal"><h2>海のなかま</h2><div class="catchgrid '+(n===1?'one':'')+'">'+results.map(({i,tag})=>'<div><b>'+rarities[grades[i]]+'</b>'+animals[i]+'<small>'+species[i]+'<br>'+tag+'</small></div>').join('')+'</div>'+btn('水族館へ','tank()','primary mint')+btn('ショップへ','shop()','plain')+'</div></section>',3,'store')
+ show('<section class="prize roll rank'+grade+'"><div class="capsule"></div><div class="reveal"><h2>'+rarities[grade]+'　'+['浅瀬の出会い','珊瑚の便り','月光の海','星降る海','幻の海'][grade]+'</h2><div class="catchgrid '+(n===1?'one':'')+'">'+results.map(({i,tag})=>'<div><b>'+rarities[grades[i]]+'</b>'+animals[i]+'<small>'+species[i]+'<br>'+tag+'</small></div>').join('')+'</div>'+btn('水族館へ','tank()','primary mint')+btn('ショップへ','shop()','plain')+'</div></section>',3,'store')
  setTimeout(()=>{if($('.reveal'))for(let k=0;k<=grade;k++)tone(540+130*k,k*.13)},900)
  },480)
 }
 function shop(){
- const names=['通常','珊瑚礁','季節限定']
+ const names=['通常','海域別','季節限定']
  names[2]=['冬の海','春の海','夏の海','秋の海'][Math.floor(((new Date(dayKey()).getUTCMonth()+1)%12)/3)]
- show('<div class="shopTop"><h1>海のカプセル</h1><b>'+icon(7)+state.coins+'</b></div><div class="tabs">'+names.map((s,i)=>btn(s,'banner='+i+';shop()',banner===i?'picked':'tab')).join('')+'</div><div class="machine">'+dispenser()+'</div><div class="counter"><div class="tabs">'+[1,10].map(n=>'<button class="draw" '+(state.coins<20*n?'disabled':'onclick="draw('+n+')"')+'>'+n+'回 '+icon(7)+20*n+'</button>').join('')+'</div><small>SR以上 最大'+(10-state.draws)+'回 ・ SSR以上 最大'+(30-state.rareGap)+'回</small></div>'+
+ show('<div class="shopTop"><h1>海のカプセル</h1><b>'+icon(7)+state.coins+'</b></div><div class="tabs">'+names.map((s,i)=>btn(s,'banner='+i+';shop()',banner===i?'picked':'tab')).join('')+'</div>'+(banner===1?'<div class="tabs">'+btn('‹','reefIndex=(reefIndex+5)%6;shop()','tab')+['回遊の海','珊瑚礁','深海','氷海','磯の浜','漂う海'][reefIndex]+btn('›','reefIndex=(reefIndex+1)%6;shop()','tab')+'</div>':'')+'<div class="machine theme'+banner+'">'+dispenser()+'<button class="handle" aria-label="ハンドルを回す 20コイン" '+(state.coins<20?'disabled':'onclick="draw(1)"')+'></button></div><div class="counter"><div class="tabs">'+[1,10].map(n=>'<button class="draw" '+(state.coins<20*n?'disabled':'onclick="draw('+n+')"')+'>'+n+'回 '+icon(7)+20*n+'</button>').join('')+'</div><small>SR以上 最大'+(10-state.draws)+'回 ・ SSR以上 最大'+(30-state.rareGap)+'回</small></div>'+
  '<details><summary>出現率と履歴</summary>全ガチャ共通で10回以内にSR以上、30回以内にSSR以上。保証時は下位の抽選結果を保証ランクに引き上げます。各ランク内は均等です。'+rarities.map((r,i)=>'<p>'+r+' '+[45,30,17,7,1][i]+'%　'+candidates(i).map(k=>species[k]).join('・')+'</p>').join('')+'直近の履歴　'+state.album.map(i=>species[i]).join('・')+'</details><div class="shelf"><h2>交換所　'+icon(8)+state.points+'</h2>'+collection()+'</div>',3,'store')
 }
 const price=i=>[6,12,25,60,150][grades[i]]
-function collection(){return '<div class="pets">'+species.map((s,i)=>btn('<small>'+rarities[grades[i]]+'</small>'+animals[i]+s+'<small>'+(state.buddy===i?'相棒':state.owned.includes(i)?'×'+state.copies[i]:price(i)+' pt')+'</small>','inspectPet('+i+')','specimen')).join('')+'</div>'}
+function collection(){return bestiary(0)}
 function redeem(i){if(state.owned.includes(i)||state.points<price(i))return;state.points-=price(i);catchOne(i);save();inspectPet(i)}
 function inspectPet(i){
  const n=state.copies[i]||0,c=state.care[i]||{}
- page(species[i],'<div class="portrait">'+petArt(i)+'</div>'+(n?'<article>成長 '+n+' / 10　なつき度 '+(c.love||0)+'</article>'+btn(state.buddy===i?'相棒を外す':'相棒にする','chooseBuddy('+(state.buddy===i?-1:i)+')','primary')+
+ page(species[i],'<div class="portrait">'+petArt(i)+'</div>'+(n?'<article>'+(i>=188?'幻想　':i>=120?'色違い　':'')+(evolved(i)?'進化済み':'Lv.'+n)+'　なつき度 '+(c.love||0)+'</article>'+btn(state.buddy===i?'相棒を外す':'相棒にする','chooseBuddy('+(state.buddy===i?-1:i)+')','primary')+
  btn(c.fed===dayKey()?'ごはん ✓':'ごはんをあげる','feed('+i+')')+
  btn('着せ替え　'+['なし','王冠','リボン'][c.hat||0],'dress('+i+')')+
- (n>=5?btn('色違いに切替','paint('+i+')'):'<small>色違いまで あと'+(5-n)+'匹</small>')+
+ (n>=5||evolved(i)?btn('色違いに切替','paint('+i+')'):'<small>色違いまで あと'+(5-n)+'匹</small>')+
  btn('水槽を選ぶ','place('+i+')'):
  btn('交換　'+price(i)+' pt',state.points>=price(i)?'redeem('+i+')':'shop()','primary'))+btn('図鑑へ','log(2)'))
 }
-function petArt(i){const c=state.care[i]||{};return '<span class="petart '+(state.copies[i]>=2?'dance':'')+(state.copies[i]>=10?' finalform':'')+'"><span style="display:block;filter:hue-rotate('+(c.alt?140:0)+'deg)">'+animals[i]+'</span><b>'+(['','♛','⋈'][c.hat||0]||'')+'</b></span>'}
+function petArt(i){const c=state.care[i]||{};return '<span style="--speed:'+(2+i%9*.24)+'s;--tilt:'+(i%2?6:-6)+'deg" class="petart '+(state.copies[i]>=2||evolved(i)?'dance':'')+(evolved(i)?' finalform':'')+'"><span style="display:block;filter:hue-rotate('+(c.alt?140:0)+'deg)">'+animals[i]+'</span><b>'+(['','♛','⋈'][c.hat||0]||'')+'</b></span>'}
 function feed(i){const c=state.care[i]??={};if(c.fed!==dayKey()){c.fed=dayKey();c.love=(c.love||0)+1;tone(880);save()}inspectPet(i)}
 function dress(i){const c=state.care[i]??={};c.hat=((c.hat||0)+1)%3;save();inspectPet(i)}
 function paint(i){const c=state.care[i]??={};c.alt=!c.alt;save();inspectPet(i)}
 const rooms=['珊瑚の庭','外洋の窓','夜の深海']
 function place(i){page('水槽を選ぶ',rooms.map((s,k)=>btn(s,'movePet('+i+','+k+')')).join(''),2)}
-function movePet(i,k){state.tanks=state.tanks.map(t=>t.filter(j=>j!==i));state.tanks[k].push(i);save();room(k)}
-const visitors=()=>10+state.owned.length*2+state.tanks.filter(t=>t.length).length*3+Object.values(state.care).reduce((s,c)=>s+(c.love||0),0)
+function movePet(i,k){state.tanks=state.tanks.map(t=>t.filter(j=>j!==i));state.tanks[k].push(i);save();room(k,Math.floor((state.tanks[k].length-1)/8))}
+const visitors=()=>10+state.owned.length*2+state.tanks.filter(t=>t.length).length*3+state.owned.filter(evolved).length+Object.values(state.care).reduce((s,c)=>s+(c.love||0),0)
 const capacity=()=>Math.min(10,4+Math.floor(visitors()/20))
 const cash=()=>Math.max(0,Math.min(capacity(),Math.floor((Date.now()-state.clock)*capacity()/864e5)))
 function collect(){const c=cash();state.clock=c===capacity()?Date.now():Math.round(state.clock+c*864e5/capacity());state.coins+=c;save();tank()}
 function tank(){
  page('水族館','<div class="aquarium">'+rooms.map((s,k)=>btn(s+'　'+state.tanks[k].length+'種','room('+k+')','pool')).join('')+'</div>'+btn('入館料を受け取る　'+cash()+' / '+capacity(),'collect()','primary')+'<small>来場者 '+visitors()+'人 / 日</small>'+btn('図鑑','log(2)'),2)
-}
-function room(k){
- const fish=state.tanks[k],cols=Math.min(5,Math.max(2,Math.ceil(Math.sqrt(fish.length)))),rows=Math.ceil(fish.length/cols)
- const display=fish.map((i,j)=>{
-  const row=Math.floor(j/cols),n=Math.min(cols,fish.length-row*cols)
-  return `<button class="swimmer" onclick="inspectPet(${i})" aria-label="${species[i]}" style="left:${100*(j%cols+.5)/n}%;top:${100*(row+.5)/rows}%">${petArt(i)}</button>`
- }).join('')
- page(rooms[k],`<div class="aquarium sea${k}" style="--fish:${Math.min(32,80/cols)}cqw">${display}</div>`+btn('展示を選ぶ','log(2)','primary')+btn('水族館へ','tank()','plain'),2)
 }
 let monthDelta=0
 function log(t=0){
@@ -422,16 +402,16 @@ function log(t=0){
  const stats=Object.entries(state.attempts).filter(([d])=>d.startsWith(ym)).reduce((a,[d,v])=>[a[0]+v.right,a[1]+v.total],[0,0])
  const stamp=Array.from({length:end},(_,i)=>{const d=ym+'-'+String(i+1).padStart(2,'0');return '<div class="'+(state.passed.includes(d)?'stamp':'')+'">'+(i+1)+'<small>'+(state.tasks.includes(d)?'★':state.rescued.includes(d)?'券':state.passed.includes(d)?'✓':state.logins.includes(d)?'•':'')+'</small></div>'}).join('')
  const calendar='<div class="pass"><h2>'+streak()+'日連続　 合計 '+state.passed.length+'日</h2><div class="tabs">'+btn('‹','monthDelta--;log()','tab')+ym+btn('›','monthDelta++;log()','tab')+'</div><div class="cal">'+[...'日月火水木金土'].map(d=>'<b>'+d+'</b>').join('')+'<i></i>'.repeat(first.getUTCDay())+stamp+'</div><small>• ログイン　✓ 合格　★ 課題達成</small></div>'+(canSave()?btn('お守り券で昨日の連続記録を守る','rescue()'):'<div class="rescue">お守り券　'+state.tickets+'枚</div>')
- const ability='<article><h2>'+ym+'　正答率 '+(stats[1]?Math.round(100*stats[0]/stats[1])+'%':'—')+'</h2>正解 '+stats[0]+' / '+stats[1]+'問 ・ 学習 '+Math.floor(Object.entries(state.seconds).filter(([d])=>d.startsWith(ym)).reduce((s,[d,v])=>s+v,0)/60)+'分<h2>直近7日間</h2>'+Array.from({length:7},(_,k)=>{const d=dayAt(6-k),a=state.attempts[d],pct=a?Math.round(a.right/a.total*100):0;return '<small>'+d.slice(5)+'　'+(a?pct+'%':'—')+'</small><div class="bar" style="width:'+pct+'%"></div>'}).join('')+'</article><article><h2>海域別の最高点</h2>'+units.map((s,k)=>{const n=lessons.slice(k*5,k*5+5),p=n.reduce((a,l,i)=>a+(state.scores[k*5+i]||0),0);return s+'　'+p+'/'+n.length*5+'<div class="bar" style="width:'+20*p/n.length+'%"></div>'}).join('')+'</article>'
- const album='<article><h2>'+ (count()>=31?'海の研究員':count()>=5?'珊瑚の案内人':'見習い飼育員')+'</h2>'+now.getUTCFullYear()+'年　合格 '+state.passed.filter(d=>d.startsWith(String(now.getUTCFullYear()))).length+'日 ・ 入場券 '+count()+'枚<br>'+[1,5,10,20,31].map(n=>(count()>=n?'🏆':'○')+n+'講').join(' ')+'</article><h2>図鑑　'+state.owned.length+' / 24</h2>'+collection()+'<h2>入場券</h2><div class="grid">'+lessons.map((l,i)=>btn(i+1+'講',done(i)?'lesson('+i+')':'study('+Math.floor(i/5)+')',done(i)?'done':'tab')).join('')+'</div>'
- page('学習記録','<div class="tabs">'+['記録','実力','収集'].map((s,i)=>btn(s,'log('+i+')',t===i?'picked':'tab')).join('')+'</div>'+[calendar,ability,album][t]+btn('設定・バックアップ','settings()'),4)
+ const ability='<article><h2>'+ym+'　正答率 '+(stats[1]?Math.round(100*stats[0]/stats[1])+'%':'—')+'</h2>正解 '+stats[0]+' / '+stats[1]+'問 ・ 学習 '+Math.floor(Object.entries(state.seconds).filter(([d])=>d.startsWith(ym)).reduce((s,[d,v])=>s+v,0)/60)+'分<h2>直近7日間</h2>'+Array.from({length:7},(_,k)=>{const d=dayAt(6-k),a=state.attempts[d],pct=a?Math.round(a.right/a.total*100):0;return '<small>'+d.slice(5)+'　'+(a?pct+'%':'—')+'</small><div class="bar" style="width:'+pct+'%"></div>'}).join('')+'</article><article><h2>海域別の最高点</h2>'+annualScores()+'</article>'
+ const album=trophies()+'<h2>図鑑　'+state.owned.length+' / 200</h2>'+bestiary(1)+tickets()
+ page('海のパスポート','<div class="tabs">'+['記録','実力','収集'].map((s,i)=>btn(s,'log('+i+')',t===i?'picked':'tab')).join('')+'</div>'+[calendar+passport(ym.slice(0,4)),ability,album][t]+btn('設定・バックアップ','settings()'),4)
 }
 let audioCtx,beat=0,region=0
 function tone(freq,delay=0,channel=2){
  if(!state.music[channel]||!audioCtx||document.hidden)return
  const t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),a=audioCtx.createGain()
- o.frequency.value=freq
- a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(state.music[channel]*.0007,t+.04);a.gain.exponentialRampToValueAtTime(.0001,t+(channel===2?.26:1.9));o.connect(a);a.connect(audioCtx.destination);o.start(t);o.stop(t+2)
+ o.frequency.value=freq;if(channel===1)o.frequency.exponentialRampToValueAtTime(freq*1.8,t+.16)
+ a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(state.music[channel]*.0007,t+.04);a.gain.exponentialRampToValueAtTime(.0001,t+(channel===2?.26:channel===1?.19:1.9));o.connect(a);a.connect(audioCtx.destination);o.start(t);o.stop(t+2)
 }
 function soundSettings(){return '<article>'+['海域BGM','水の環境音','効果音'].map((s,i)=>s+'<input type="range" min="0" max="100" value="'+state.music[i]+'" oninput="state.music['+i+']=+this.value;save()" onchange="tone(550,0,'+i+')">').join('')+'</article>'}
 document.addEventListener('click',()=>{
@@ -440,7 +420,9 @@ document.addEventListener('click',()=>{
 setInterval(()=>{
  if(document.hidden)return
  if(tab===1&&(document.querySelector('#choices')||document.querySelector('.slides'))){const d=dayKey();state.seconds[d]=(state.seconds[d]||0)+1}
- tone([262,330,392,494,440,392,330,294][beat++%8]*2**(region/12),0,0)
+ const seq=[[0,4,7,11,9,7,4,2],[0,3,7,10,12,10,7,3],[7,9,4,2,0,2,7,4],[0,7,12,14,11,7,4,2]][region%4]
+ tone(220*2**((seq[beat++%8]+region%7)/12),0,0)
+ if(beat%4===1)tone(110*2**((region%7)/12),.04,0)
  tone(510+400*Math.random(),.15,1)
 },1000)
 
