@@ -38,7 +38,13 @@ function adjustFish(k,i,prop,v){
  const el=$('#fish'+i)
  if(el)el.style[prop==='x'?'left':prop==='y'?'top':'--fish']=+v+(prop==='size'?'cqw':'%')
 }
-function room(k,p=0,edit=-1){
+function room(k,p=0,edit=-1,live=!(state.staticRooms||[]).includes(k)){
+ if(edit>=0)live=false
+ if(arguments.length===4){
+  state.staticRooms=(state.staticRooms||[]).filter(id=>id!==k)
+  if(!live)state.staticRooms.push(k)
+  save()
+ }
  const ids=state.tanks[k],fish=ids.slice(p*8,p*8+8),cols=fish.length<=2?1:2,rows=Math.ceil(fish.length/cols)
  const styles=['浅瀬','夕海','深海','青の洞窟','夜光虫','氷の海','海底遺跡','深海の神殿']
  const t=state.water?.[k]??[1,0,4,5,6,7][k]
@@ -47,8 +53,8 @@ function room(k,p=0,edit=-1){
   return `<button id="fish${i}" class="swimmer" onclick="room(${k},${p},${i})" aria-label="${species[i]}" style="left:${s.x??100*(j%cols+.5)/n}%;top:${s.y??100*(row+.5)/rows}%;--fish:${s.size??Math.min(36,80/rows)}cqw">${petArt(i)}</button>`
  }).join('')
  const s=state.positions?.[edit]||{},j=fish.indexOf(edit),row=Math.floor(j/cols)
- const controls=j<0?'':'<article>'+btn(species[edit]+'　›','inspectPet('+edit+')')+['x','y','size'].map((a,h)=>'<label>'+['左右','上下','大きさ'][h]+'<input type="range" min="10" max="'+(h===2?40:90)+'" value="'+(s[a]??[100*(j%cols+.5)/Math.min(cols,fish.length-row*cols),100*(row+.5)/rows,Math.min(36,80/rows)][h])+'" oninput="adjustFish('+k+','+edit+',\''+a+'\',this.value)"></label>').join('')+btn('完了','room('+k+','+p+')','primary')+'</article>'
- page(rooms[k],'<div class="tabs">'+btn('‹','water('+k+','+(t+7)%8+')','tab')+styles[t]+btn('›','water('+k+','+(t+1)%8+')','tab')+'</div><div class="aquarium scenic" style="'+seaStyle([0,1,3,4,10,7,8,11][t])+'">'+display+'</div>'+controls+(ids.length>8?'<div class="tabs">'+btn('‹','room('+k+','+Math.max(0,p-1)+')','tab')+(p+1)+' / '+Math.ceil(ids.length/8)+btn('›','room('+k+','+Math.min(p+1,Math.ceil(ids.length/8)-1)+')','tab')+'</div>':'')+btn('展示を選ぶ','log(2)','primary')+btn('水族館へ','tank()','plain'),2)
+ const controls=j<0?'':'<article>'+btn(species[edit]+'　›','inspectPet('+edit+')')+['x','y','size'].map((a,h)=>'<label>'+['左右','上下','大きさ'][h]+'<input type="range" min="10" max="'+(h===2?40:90)+'" value="'+(s[a]??[100*(j%cols+.5)/Math.min(cols,fish.length-row*cols),100*(row+.5)/rows,Math.min(36,80/rows)][h])+'" oninput="adjustFish('+k+','+edit+',\''+a+'\',this.value)"></label>').join('')+btn('完了','room('+k+','+p+',-1,false)','primary')+'</article>'
+ page(rooms[k],'<div class="tabs">'+btn('‹','water('+k+','+(t+7)%8+')','tab')+styles[t]+btn('›','water('+k+','+(t+1)%8+')','tab')+'</div><div class="aquarium scenic" style="'+seaStyle([0,1,3,4,10,7,8,11][t])+'">'+(live?tour(k,p):display)+'</div>'+(fish.length?'<div class="desk">'+(live?btn('呼ぶ','wave()','revision'):'')+btn(live?'配置を編集':'遊泳に戻る','room('+k+','+p+',-1,'+(!live)+')','revision')+'</div>':'')+controls+(ids.length>8?'<div class="tabs">'+btn('‹','room('+k+','+Math.max(0,p-1)+')','tab')+(p+1)+' / '+Math.ceil(ids.length/8)+btn('›','room('+k+','+Math.min(p+1,Math.ceil(ids.length/8)-1)+')','tab')+'</div>':'')+btn('展示を選ぶ','log(2)','primary')+btn('水族館へ','tank()','plain'),2)
 }
 function evolved(i){return state.copies[i]>=10||(state.care[i]?.love||0)>=14}
 function rankTitle(){return ['見習い飼育員','珊瑚の案内人','海の研究員','深海調査員','潮流の博士','海の館長'][[5,31,100,200,365].filter(n=>count()>=n).length]}

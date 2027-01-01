@@ -168,3 +168,37 @@ main.page>header{background:#082749;padding:calc(14px + env(safe-area-inset-top)
 .aurora:before{content:'✦　　　　✧　　　　✦';color:white;position:absolute;inset:14% 0;animation:riseStars 1.2s both;pointer-events:none;font-size:26px}
 @keyframes riseStars{from{opacity:0;transform:translateY(40%)}45%{opacity:1}to{opacity:0;transform:translateY(-19%)}}
 }
+
+.harbor{isolation:isolate;position:relative;overflow:hidden;background:#65cbf4 url(harbor.webp) var(--view)/200% 200%;aspect-ratio:1;border-radius:20px 20px 0 0}
+.signpost{position:absolute;left:10px;top:10px;color:#fff;background:#092f54eb;font-size:14px;border-radius:18px;padding:4px 13px}
+.harbor i{position:absolute;width:8%;aspect-ratio:.8;border-bottom:5px solid #133354;border-radius:45% 45% 18% 18%;background:var(--coat);box-shadow:0 3px 0 #14324736;left:-12%;animation:walkby var(--pace) linear infinite;animation-delay:var(--delay)}
+.harbor i:nth-child(odd){animation-direction:reverse}
+.harbor i b{display:block;position:absolute;border-radius:55%;background:#ffe0c1;inset:-23% -9% 27%;border:2px solid #122e4c;border-top:9px solid #573a3a;animation:bobble .45s ease-in-out infinite alternate}
+.harbor i b:after{content:'';position:absolute;width:3px;height:4px;left:30%;top:36%;background:#143454;border-radius:100%;box-shadow:9px 0 #143454}
+.harbor i:nth-child(odd) b{border-top-color:#243b58}
+@keyframes walkby{to{left:105%}}@keyframes bobble{to{translate:0 2px}}
+.pier{background:#063859;color:white;padding:10px 16px;border-radius:0 0 17px 17px;font-size:14px}
+.pier strong{float:right}.pier progress{width:100%;height:9px;display:block;margin:6px auto;accent-color:#47ecdc}
+.lv4{box-shadow:inset 0 -65px 70px #fe806440}
+.lights em{position:absolute;width:5px;height:5px;background:white;box-shadow:0 0 10px 4px #fff293;animation:twinkle 2s infinite alternate;border-radius:50%}
+@keyframes twinkle{to{opacity:0;scale:.4}}
+.parade{position:absolute;top:12%;right:4%;animation:bobble 2s infinite alternate}
+.parade .pet{width:16cqw;filter:drop-shadow(0 0 7px cyan)}
+.opening,.examTag,.revision{background:#006975;color:white;padding:12px;border-radius:15px;box-shadow:0 4px #084357;font-size:15px}
+.opening,.examTag{width:100%;margin:10px 0}.examTag{display:flex;justify-content:space-between;align-items:center;background:#0e4263}
+.examTag b{color:#86f5e0}.desk{display:flex;gap:9px}.desk:not(:empty){margin:13px 0}.revision{flex:1}
+.emptySea{text-align:center}.emptySea .pet{width:39cqw;display:block;margin:0 auto 8px}
+.roamer{position:absolute;top:var(--height);width:var(--sz);aspect-ratio:1;min-height:0;left:5%;translate:0 -50%;padding:0;background:none;animation:cruise var(--period) ease-in-out infinite;animation-delay:var(--phase);line-height:0}
+.roamer:active{animation-play-state:paused}.roamer .petart,.roamer .pet{width:100%;display:block}
+@keyframes cruise{0%,100%{left:4%;transform:scaleX(-1)}46%{left:calc(96% - var(--sz));transform:scaleX(-1)}50%{left:calc(96% - var(--sz));transform:scaleX(1)}96%{left:4%;transform:scaleX(1)}}
+.prize.uncover{background:linear-gradient(#02234273,#03204ec9),var(--scene) var(--spot)/200% 200%;color:white;isolation:isolate;min-height:calc(100svh - 88px)}
+.uncover:before{opacity:.2}.uncover .plain,.uncover .openBall{color:white}.uncover .spotlight strong{display:inline-block;border-radius:30px;padding:6px 16px;background:#09284e;border:2px solid #72edee}
+.uncover .pet{filter:drop-shadow(0 4px 9px #93ebff)}.uncover .pearl{box-shadow:inset -8px -13px #113f672b,0 0 40px #84faff}
+.glint{position:absolute;top:26%;width:100%;z-index:3;background:#0d2855;color:#fff;font-size:24px;border-block:2px solid #9dffff;line-height:2.6;animation:cutIn .85s both}
+@keyframes cutIn{from{transform:translateX(-130%)}30%,72%{transform:translateX(0)}to{transform:translateX(130%);visibility:hidden}}
+.aurora .spotlight .pet{animation:arrive .55s .65s both;filter:drop-shadow(0 0 18px white)}
+.aurora .spotlight{animation:none}
+@media(prefers-reduced-motion:reduce){
+.harbor i,.harbor i b,.parade,.lights em,.roamer,.aurora .spotlight .pet,.uncover:before{animation-play-state:paused}
+.glint{display:none}.aurora .spotlight .pet{animation:none}}
+

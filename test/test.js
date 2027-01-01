@@ -184,7 +184,7 @@ function dailyBar(){
 function challenge(){
  login()
  const d=todayData()
- page('今日の課題','<article>ログイン ✓　＋2</article>'+btn('復習5問　'+(dailyDone()?'達成 ✓':'3問正解で＋10'),'dailyQuiz()','primary')+'<h2>ミッション</h2>'+missions().map(([name,n,total,go],i)=>btn(name+'　'+(d.claimed.includes(i)?'✓':Math.min(n,total)+' / '+total+'　＋4'),go)).join('')+btn('学習マップ','study()','plain'),1,dayKey())
+ page('今日の課題','<article>ログイン ✓　＋2</article>'+btn('復習5問　'+(dailyDone()?'達成 ✓':'3問正解で＋10'),'dailyQuiz()','primary')+studyDesk()+monthBadge(dayKey().slice(0,7))+'<h2>ミッション</h2>'+missions().map(([name,n,total,go],i)=>btn(name+'　'+(d.claimed.includes(i)?'✓':Math.min(n,total)+' / '+total+'　＋4'),go)).join('')+btn('学習マップ','study()','plain'),1,dayKey())
 }
 const unlocked=i=>done(i)||i<=Math.max(state.jump,nextLesson())
 function isLocked(i){return !unlocked(i)}
@@ -210,7 +210,13 @@ function lesson(i,slide=0){
  (slide?btn('前へ','lesson('+i+','+(slide-1)+')','plain'):'')+btn('マップに戻る','study('+zoneOf(i)+')','plain'),1,'第'+(i+1)+'講　 •　'+(slide+1)+' / '+slides.length)
  if(i===0&&slide===2)sim()
 }
-function start(i){if(lockedLesson(i))return gate(i);current=i;queue=i<31?pool([i]):Array.from({length:5},(_,j)=>i+'-'+(j*3+Math.floor(Math.random()*2)));begin()}
+function start(i){if(lockedLesson(i))return gate(i);current=i;queue=i<31?pool([i]):Array.from({length:5},(_,j)=>i+'-'+(j*3+Math.floor(Math.random()*2)))
+ const c=chapterOf(i),offset=i-chapters[c]
+ if(offset%5===4){
+  const index=offset%10===4?13+c:c
+  queue[4]=chapters[c]+'-'+(20+index*3+Math.floor(offset/10)%3)
+ }
+ begin()}
 function lockedLesson(i){return !unlocked(i)}
 function pool(ids){return ids.flatMap(i=>lessons[i].qs.map((_,j)=>i+'-'+j))}
 function shuffled(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -224,19 +230,19 @@ function exam(i,mode){
  if(queue.length<5)queue=shuffled(pool(ids)).slice(0,5)
  begin()
 }
-function review(){if(!state.mistakes.length)return challenge();current=-1;queue=state.mistakes.slice(0,5);begin()}
+function review(){if(!state.mistakes.length)return challenge();current=-1;queue=state.mistakes.slice().sort((a,b)=>difficulty(b)-difficulty(a)).slice(0,5);begin()}
 function dailyQuiz(){
  current=-2;challengeDay=dayKey()
  let ids=pool(lessons.map((_,i)=>i).filter(i=>done(i)||(!count()&&!i)))
- ids=[...new Set([...state.mistakes,...shuffled(ids)])]
- const due=id=>state.mistakes.includes(id)?-1:state.schedule[id]?.due??Date.parse(dayKey())+.5
+ ids=[...new Set([...state.mistakes,...dueNow(),...shuffled(ids)])]
+ const due=id=>state.mistakes.includes(id)?-1-difficulty(id):state.schedule[id]?.due??Date.parse(dayKey())+.5
  queue=ids.sort((a,b)=>due(a)-due(b)).slice(0,5);begin()
 }
 function begin(){region=zoneOf(+queue[0].split("-")[0]);wrong=[];pos=score=0;quiz()}
 function quiz(){
  locked=false;const q=getQ(queue[pos]);options=shuffled(q.slice(1,5))
- const mode=current>=0?lastOf(current)?'海の門 ・ ボス戦':'4問正解で合格':['苦手復習','今日の課題','飛び級','解き直し','中間試験','寄り道','秘密の海域','発展問題','特別授業','資料室'][-current-1]
- page(q[0],bossGauge()+exhibit(queue[pos])+'<div id="choices">'+options.map((a,i)=>btn(a,'answer('+i+')')).join('')+btn('わからない','answer(4)','plain')+hintFor(queue[pos])+'</div><div id="feedback"></div>',1,mode+'　'+(pos+1)+' / '+queue.length)
+ const mode=current>=0?lastOf(current)?'海の門 ・ ボス戦':'4問正解で合格':['苦手復習','今日の課題','飛び級','解き直し','中間試験','寄り道','秘密の海域','発展問題','特別授業','資料室','月間実力テスト'][-current-1]
+ page(q[0],bossGauge()+exhibit(queue[pos])+'<div id="choices">'+options.map((a,i)=>btn(a,'answer('+i+')')).join('')+btn('わからない','answer(4)','plain')+(current===-11?'':hintFor(queue[pos]))+'</div><div id="feedback"></div>',1,mode+'　'+(pos+1)+' / '+queue.length)
 }
 function answer(i){
  if(locked)return;locked=true;login()
@@ -244,8 +250,8 @@ function answer(i){
  const old=state.mistakes.includes(id)
  state.mistakes=state.mistakes.filter(x=>x!==id)
  if(ok){score++;d.right++;d.series++;d.best=Math.max(d.best,d.series);if(old)d.fixed++}
- else{wrong.push(id);state.mistakes.push(id);d.series=0}
- const n=ok&&!old?Math.min(4,(state.schedule[id]?.n||0)+1):0
+ else{state.struggles??={};state.struggles[id]=difficulty(id)+1;wrong.push(id);state.mistakes.push(id);d.series=0}
+ const n=ok&&!old?Math.min(4,(state.schedule[id]?.n??-1)+1):0
  state.schedule[id]={n,due:Date.parse(dayKey())+(old||!ok?1:[1,3,7,14,30][n])*864e5}
  const a=state.attempts[dayKey()]??={total:0,right:0};a.total++;a.right+=Number(ok)
  pay();save();if($('.foe')&&current>=0&&lastOf(current))$('.foe').outerHTML=bossGauge();tone(ok?760:235)
@@ -260,15 +266,15 @@ function next(){
  let msg='',actions=''
  if(current>=0){
   if(ok){
-   if(!done(current)){state.coins+=20;msg='初回報酬 ＋20コイン'}
+   const oldLevel=levelNow();if(!done(current)){state.coins+=20;msg='初回報酬 ＋20コイン'}
    unique(state.passed,day);d.lessons++
    state.scores[current]=Math.max(state.scores[current]||0,score)
    msg=stars(current)+'　'+msg
    if(lastOf(current)){msg='番人クリア！　'+msg;tone(880);tone(1320,.18)}
    const i=current+1
-   expand();if(i<lessons.length)actions+=btn('第'+(i+1)+'講へ　›','lesson('+i+')','primary')
+   expand();actions+=milestone(oldLevel);if(i<lessons.length)actions+=btn('第'+(i+1)+'講へ　›','lesson('+i+')','primary')
    if(starts.includes(i)||i===365)actions+=btn('宝箱へ','chest('+zoneOf(current)+')')
-   if(current%5===0||lastOf(current))actions+=btn('資料を読む　'+labData[chapterOf(current)].title,'startLab('+chapterOf(current)+')')
+   if(current%5===0||lastOf(current)){const a=chapterOf(current)+(current%10===5?13:0);actions+=btn('資料を読む　'+labData[a].title,'startLab('+a+')')}
    actions+=btn('発展問題に挑戦','advanced('+current+')')
   }else{if(!done(current))(state.repeated??={})[current]=1;msg='あと'+(4-score)+'問で合格';actions=btn('もう一度挑戦','start('+current+')','primary')}
   state.history[day]=(state.history[day]||0)+1
@@ -280,6 +286,7 @@ function next(){
  }else if(current===-3){
   if(ok){state.jump=Math.max(state.jump,target);msg='飛び級合格';actions=btn('第'+(target+1)+'講へ','lesson('+target+')')}
   else msg='4問正解で飛び級できます'
+ }else if(current===-11){msg=gradeMonth();actions=testReport()+btn("実力を見る","log(1)")
  }else if(current<=-5){
   if(current===-10)actions=btn('資料室へ','labList()')
   const id=current+'_'+target
@@ -388,7 +395,7 @@ function paint(i){const c=state.care[i]??={};c.alt=!c.alt;save();inspectPet(i)}
 const rooms=['珊瑚の庭','外洋の窓','夜の深海']
 function place(i){expand();page('水槽を選ぶ',rooms.map((s,k)=>btn(s,'movePet('+i+','+k+')')).join(''),2)}
 function movePet(i,k){state.tanks=state.tanks.map(t=>t.filter(j=>j!==i));state.tanks[k].push(i);save();room(k,Math.floor((state.tanks[k].length-1)/8))}
-const visitors=()=>11+thresholds.reduce((v,n,j)=>v+(count()>=n?4+3*j:0),0)+state.owned.length*2+state.tanks.filter(t=>t.length).length*3+state.owned.filter(evolved).length+Object.values(state.care).reduce((s,c)=>s+(c.love||0),0)
+const visitors=()=>11+Math.floor(count()/3)+thresholds.reduce((v,n,j)=>v+(count()>=n?4+3*j:0),0)+state.owned.length*2+state.tanks.filter(t=>t.length).length*3+state.owned.filter(evolved).length+Object.values(state.care).reduce((s,c)=>s+(c.love||0),0)
 const capacity=()=>Math.min(10,4+Math.floor(visitors()/20))
 const cash=()=>Math.max(0,Math.min(capacity(),Math.floor((Date.now()-state.clock)*capacity()/864e5)))
 function collect(){const c=cash();if(c)state.income[dayKey()]=(state.income[dayKey()]||0)+c;state.clock=c===capacity()?Date.now():Math.round(state.clock+c*864e5/capacity());state.coins+=c;save();tank()}
@@ -403,7 +410,7 @@ function log(t=0){
  const calendar='<div class="pass"><h2>'+streak()+'日連続　 合計 '+state.passed.length+'日</h2><div class="tabs">'+btn('‹','monthDelta--;log()','tab')+ym+btn('›','monthDelta++;log()','tab')+'</div><div class="cal">'+[...'日月火水木金土'].map(d=>'<b>'+d+'</b>').join('')+'<i></i>'.repeat(first.getUTCDay())+stamp+'</div><small>• ログイン　✓ 合格　★ 課題達成</small></div>'+(canSave()?btn('お守り券で昨日の連続記録を守る','rescue()'):'<div class="rescue">お守り券　'+state.tickets+'枚</div>')
  const ability='<article><h2>'+ym+'　正答率 '+(stats[1]?Math.round(100*stats[0]/stats[1])+'%':'—')+'</h2>正解 '+stats[0]+' / '+stats[1]+'問 ・ 学習 '+Math.floor(Object.entries(state.seconds).filter(([d])=>d.startsWith(ym)).reduce((s,[d,v])=>s+v,0)/60)+'分<h2>直近7日間</h2>'+Array.from({length:7},(_,k)=>{const d=dayAt(6-k),a=state.attempts[d],pct=a?Math.round(a.right/a.total*100):0;return '<small>'+d.slice(5)+'　'+(a?pct+'%':'—')+'</small><div class="bar" style="width:'+pct+'%"></div>'}).join('')+'</article><article><h2>海域別の最高点</h2>'+annualScores()+'</article>'
  const album=trophies()+'<h2>図鑑　'+state.owned.length+' / 200</h2>'+bestiary(1)+tickets()
- page('海のパスポート','<div class="tabs">'+['記録','実力','収集'].map((s,i)=>btn(s,'log('+i+')',t===i?'picked':'tab')).join('')+'</div>'+[calendar+passport(ym.slice(0,4))+yearGrid(ym.slice(0,4)),radar()+ability,album][t]+btn('設定・バックアップ','settings()'),4)
+ page('海のパスポート','<div class="tabs">'+['記録','実力','収集'].map((s,i)=>btn(s,'log('+i+')',t===i?'picked':'tab')).join('')+'</div>'+[calendar+passport(ym.slice(0,4))+yearGrid(ym.slice(0,4)),(ym===dayKey().slice(0,7)?monthBadge(ym):state.tests?.[ym]!==undefined?'<article>月間テスト　'+state.tests[ym]+' / 10</article>':'')+studyDesk()+radar()+ability,album][t]+btn('設定・バックアップ','settings()'),4)
 }
 let audioCtx,beat=0,region=0
 function tone(freq,delay=0,channel=2){

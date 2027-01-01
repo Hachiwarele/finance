@@ -1,6 +1,6 @@
-const cacheName='manerium-test-5'
-const files=['./','icon.png','app.webmanifest','../course.js','../style.css?v=6','test.css?v=5','sea.webp',
- ...['year','academy','reef','lab','record','extra','test'].map(n=>n+'.js?v=5'),
+const cacheName='manerium-test-6'
+const files=['./','icon.png','app.webmanifest','../course.js','../style.css?v=6','test.css?v=6','sea.webp','harbor.webp',
+ ...['year','academy','reef','lab','record','extra','tide','test'].map(n=>n+'.js?v=6'),
  ...['2','3','guide','reef','ocean','animals','machine'].map(n=>'../'+n+'.webp'),
  ...['life','rare','sea'].flatMap((s,i)=>Array.from({length:[6,5,3][i]},(_,k)=>s+k+'.webp'))]
 const paths=files.map(f=>new URL(f,self.location).pathname)

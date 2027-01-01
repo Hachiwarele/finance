@@ -23,8 +23,8 @@ function revealCatch(k=0,open=false){
   return
  }
  const {i,tag}=haul[k],g=grades[i],rare=g>=3
- const content=open?'<div class="spotlight"><strong>'+rarities[g]+'　'+tag+'</strong>'+animals[i]+'<h2>'+species[i]+'</h2>'+btn(k+1<haul.length?'次へ':'一覧へ','revealCatch('+(k+1)+')','primary mint')+btn('この子を見る','inspectPet('+i+')','plain')+'</div>':btn('<span class="pearl"></span>タップで開ける','revealCatch('+k+',true)','openBall')
- show('<section class="prize rank'+g+'"><div class="unbox '+(rare&&open?'aurora':'')+'">'+(k+1)+' / '+haul.length+content+(haul.length>1?btn('スキップ','revealCatch(haul.length)','plain'):'')+'</div></section>',3,'store')
+ const content=open?'<div class="spotlight"><strong>'+rarities[g]+'　'+(tag==='新発見'?'図鑑登録　No.'+num(i):tag)+'</strong>'+(rare?'<div class="glint">'+(g===4?'幻の海':'星降る海')+'</div>':'')+animals[i]+'<h2>'+species[i]+'</h2>'+btn(k+1<haul.length?'次へ':'一覧へ','revealCatch('+(k+1)+')','primary mint')+(k+1===haul.length?btn('相棒にする','chooseBuddy('+i+')','plain'):'')+'</div>':btn('<span class="pearl"></span>タップで開ける','revealCatch('+k+',true)','openBall')
+ show('<section class="prize uncover rank'+(open?g:0)+'" style="'+seaStyle(open?[0,1,5,10,11][g]:4)+'"><div class="unbox '+(rare&&open?'aurora':'')+'">'+(k+1)+' / '+haul.length+content+(haul.length>1?btn('スキップ','revealCatch(haul.length)','plain'):'')+'</div></section>',3,'store')
  if(open)for(let t=0;t<=g+1;t++)tone(470*2**(t/5),t*.115)
 }
 const newNames='桜のクマノミ 翡翠のスズメダイ 夕日カジキ 瑠璃イルカ 真珠ミズクラゲ 桜アザラシ 翡翠マンタ 金のタツノオトシゴ 瑠璃ハリセンボン 白ウミガメ 桃シャチ 緑イカ 茜ガニ 青ウミウシ 白ザメ 桃アンコウ 翡翠フグ 金エビ 瑠璃アシカ 白クマノミ 桜ダコ 翡翠ハタタテダイ 夕日ヒトデ 青メンダコ 白オウムガイ 桃マグロ 翡翠カサゴ 金ウツボ 青サケ 白ガニ 桜ペンギン 翡翠チンアナゴ 金ナポレオンフィッシュ 青タツノオトシゴ 白ミノカサゴ 桜エイ 翡翠ザメ 金エンゼル 青ヤドカリ 白エトピリカ 桜チョウチョウウオ 翡翠ウミガメ 夕日アカクラゲ 青カブトガニ 白カツオ 桜シャコ 翡翠アワビ 金クリオネ 青オニオコゼ 真珠シイラ 桃ホタテ 翡翠ハコフグ 夕日マンボウ 青ダコ 白クジラ 桃セイウチ 翡翠オウムガイ 金ダイオウイカ 青ロブスター 白タツノオトシゴ 桃カエルアンコウ 翡翠ヒトデ 金シュモクザメ 青ホタルイカ 白ラッコ 桜カラージェリー 翡翠トビウオ 金シーラカンス'.split(' ')
@@ -59,9 +59,8 @@ function expand(){
  state.income??={}
 }
 function reception(){
- const r=rooms.length-3,featured=state.owned.filter(i=>grades[i]>=2||evolved(i))
- return '<div class="lobby scenic" style="'+seaStyle([0,1,5,11][r])+'"><b>水族館 Lv.'+(r+1)+'<br>来場者 '+visitors()+'人 / 日</b>'+animals[18]+'</div>'+
- (r<3?'<small>あと'+(thresholds[r]-count())+'講で「'+wings[r]+'」開館</small>':'')+
+ const featured=state.owned.filter(i=>grades[i]>=2||evolved(i))
+ return promenade()+
  btn('入館料を受け取る　'+cash()+' / '+capacity(),'collect()','primary')+
  '<div class="wings">'+rooms.map((s,k)=>btn(s+'<br>'+state.tanks[k].length+'種','room('+k+')','wing w'+k)).join('')+'</div>'+
  (featured.length?btn('特別展　光る海の仲間たち　›','exhibition()'):'')+
