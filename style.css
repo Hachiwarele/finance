@@ -17,9 +17,6 @@ nav .active{color:#00557b;box-shadow:none;background:#ddf8ff}
 .home{--edge:#148fcc;justify-content:start;background:var(--edge);padding-top:env(safe-area-inset-top);padding-bottom:calc(75px + env(safe-area-inset-bottom))}
 .tone1{--edge:#499cc6}.tone3{--edge:#473782}.tone4,.tone5{--edge:#041b49}
 .hud{position:relative;inset:auto;flex:none;height:25cqw;background:linear-gradient(145deg,var(--sky),var(--sea));display:grid;grid-template-columns:54% 15% 31%;align-items:center;padding:0 3%}
-.logo{position:static;mask:none;-webkit-mask:none;background:none;display:flex;align-items:center;letter-spacing:-.07em;white-space:nowrap;font-size:7.4cqw;font-weight:1000;width:auto;height:auto;align-self:start;margin-top:2cqw;color:var(--ink);paint-order:stroke fill;-webkit-text-stroke:1.5cqw white}
-.logo svg{width:11cqw;flex:none;filter:drop-shadow(0 0 2px white)}
-.tone4 .logo,.tone5 .logo{-webkit-text-stroke:0;text-shadow:0 0 3px #ff2493,0 0 8px #ff008c,0 0 14px #ff38a2}
 .gear,.wallet{position:static;width:auto}.gear{display:grid;place-items:center}.gear svg{width:7cqw}
 .wallet b,.shopTop b{display:flex;align-items:center;gap:1cqw;padding:0 1.5cqw;line-height:1.8;font-size:3.7cqw;justify-content:space-between;margin:1cqw 0}
 .wallet svg,.shopTop svg,.draw svg,.pets svg{width:1.28em;vertical-align:middle}
@@ -34,7 +31,7 @@ main.page,main.store{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
 .store{background:#e7faff;min-height:100svh;text-align:center}
 .shopTop{display:flex;align-items:center;justify-content:space-between;padding:calc(9px + env(safe-area-inset-top)) 5% 9px;background:#052e61;color:white}
 .shopTop h1{font-size:5.3cqw}.shopTop b{background:white;border-radius:40px;min-width:20cqw;color:#092649}
-.machine{aspect-ratio:3/2;background:center/cover url(machine.webp)}
+.machine{aspect-ratio:3/2;background:#c8f0ec}
 .counter{background:white;padding:14px 12px 16px;border-radius:0 0 24px 24px;box-shadow:0 4px 0 #c2e8f5}
 .counter p{font-size:14px;margin-bottom:7px}.counter small{color:#37617a}
 .draw{width:90%;margin:0 auto 15px;font-size:4.7cqw}
@@ -42,7 +39,7 @@ main.page,main.store{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
 .pets{display:grid;grid-template-columns:repeat(4,1fr);gap:9px 6px}
 .pets button{padding:4px 0 8px;font-size:3.25cqw;box-shadow:0 3px 0 #b8dfed}.pets button:disabled{opacity:1;background:#c7f6ed}
 .pets small{display:block;font-size:3cqw}
-.pet{display:inline-block;vertical-align:middle;width:70px;aspect-ratio:1;background:no-repeat url(animals.webp)}
+.pet{display:inline-block;vertical-align:middle;width:70px;aspect-ratio:1;background:no-repeat url(guide.webp)}
 .pets .pet{display:block;width:95%;margin:auto}.fish .pet{width:14cqw}
 .portrait{text-align:center}.portrait .pet{width:56cqw}
 .prize{position:relative;min-height:86svh;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at center,#a1ffff,#0892cd 42%,#032653 80%);color:white}
@@ -57,3 +54,41 @@ main.page,main.store{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
 .p0{background-position:0 0}.p1{background-position:33.333% 0}.p2{background-position:66.667% 0}.p3{background-position:100% 0}
 .p4{background-position:0 100%}.p5{background-position:33.333% 100%}.p6{background-position:66.667% 100%}.p7{background-position:100% 100%}
 .roll .reveal{position:relative}
+.home .hud{display:flex;align-items:center;justify-content:flex-end;height:29cqw;gap:1cqw;padding:0 3cqw 0 0;background:linear-gradient(var(--top),var(--sea))}
+.sign{display:block;position:absolute;top:0;left:0;width:56cqw;height:auto;overflow:hidden;pointer-events:none}
+.home .gear{width:11cqw;min-width:36px}
+.home .wallet{width:27cqw}
+.home .level{bottom:1cqw;left:6cqw;font-weight:900}
+.home progress{height:3cqw;width:30cqw;border-radius:20px;background:#fff;overflow:hidden;appearance:none;border:1.5px solid #0a2649}
+progress::-webkit-progress-bar{background:#fff}
+progress::-webkit-progress-value{background:#05d6df;border-radius:20px}
+.tone1{--top:#7bc0ff;--sea:#b5dafa}
+.tone2{--top:#18d3f6;--sea:#12cfed}
+.tone3{--top:#8968dd;--sea:#f494ab}
+.tone4{--top:#04254d;--sea:#05204a}
+.tone5{--top:#031934;--sea:#041a35}
+.sign{mask-image:linear-gradient(90deg,black 98%,transparent),linear-gradient(black 98%,transparent);mask-composite:intersect}
+.tone2 .sign,.tone4 .sign{width:55cqw}
+.home .gear svg{background:white;border-radius:50%;padding:1cqw;width:9cqw;border:2px solid #092446}
+.shopTop{background:#c8f0ec;color:#0d3854;padding-bottom:0}
+.shopTop h1{letter-spacing:.04em;font-size:5cqw}
+.shopTop b{border:1.7px solid #0d3854}
+.machine{aspect-ratio:390/251;line-height:0}
+.vendor{width:100%;height:auto}
+.crank{transform-origin:192px 166px}
+.turning .crank{transform:rotate(360deg);transition:transform .46s ease-in-out}
+.store{background:#fff;color:#0b3551}
+.store .counter{border-radius:0;box-shadow:none;padding:12px 16px;background:#f6ede0;border-bottom:2px solid #0b3551}
+.store .draw{background:#0a5562;box-shadow:0 4px #082c42;border-radius:30px;padding:9px;margin-bottom:11px}
+.shelf{padding:14px 4%}
+.shelf h2{font-size:17px}
+.pets{gap:0;border-top:1px solid #95b9bf}
+.pets button,.pets button:disabled{border-radius:0;box-shadow:none;border-bottom:1px solid #95b9bf;padding:7px 0 9px}
+.pets button:not(:nth-child(4n)){border-right:1px solid #c6dcdd}
+.pets em{font:600 10px monospace;letter-spacing:.07em;color:#37647a;display:block}
+.pets .pet{width:84%;margin:3px auto}
+.pets small{color:#235a65}
+.prize{background:#d0f3ef;color:#0b3551}
+.prize .plain{color:#0b3551}
+.prize .portrait{background:white;border-radius:50%;width:66cqw;height:66cqw;margin:auto auto 16px;display:grid;place-items:center}
+@media(prefers-reduced-motion:reduce){.turning .crank{transition:none}}

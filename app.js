@@ -41,6 +41,47 @@ const drawings=[
 const icon=i=>'<svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="#0a2148" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+drawings[i]+'</svg>'
 const species=['クマノミ','フグ','ウミガメ','タコ','イルカ','カニ','イカ','クジラ']
 const animals=species.map((name,i)=>'<span role="img" aria-label="'+name+'" class="pet p'+i+'"></span>')
+// Original wordmark area only. The level and settings controls remain live.
+function wordmark(n){
+ const [file,x,w,h]=[null,[3,0,281,104],[2,0,403,149],[3,512,281,104],[2,627,409,148],[3,1024,292,102]][n]
+ const size=file===3?1536:1254
+ return `<svg class="sign" viewBox="${x} 0 ${w} ${h}" role="img" aria-label="マネリウム" overflow="hidden"><image href="${file}.webp" width="${size}" height="${file===3?1024:1254}"/></svg>`
+}
+function dispenser(){
+ const balls=[[137,77,-23],[164,74,30],[191,64,-15],[217,74,17],[246,75,-40],[151,98,22],[180,95,53],[209,98,-31],[235,99,8],[138,119,-24],[165,122,12],[195,122,-18],[224,122,58],[249,120,34]]
+ const sea=['#ff664e','#24b5bc','#ffbb32','#7598eb']
+ const capsule=([x,y,a],i)=>`<g transform="translate(${x} ${y}) rotate(${a})" stroke-width="1.7"><circle r="14" fill="#fff"/><path d="M-14 0a14 14 0 0 0 28 0Z" fill="${sea[i%4]}"/></g>`
+ return `<svg class="vendor" viewBox="0 0 390 251" aria-hidden="true" fill="none" stroke="#0b3551" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+ <path fill="#8ddbd7" stroke="none" d="M0 70q65 22 180 4t210 3v150H0Z"/>
+ <path fill="#54b9bf" stroke="none" d="M0 148q100-18 190 0t200-9v86H0Z"/>
+ <g stroke="#e6fffe" stroke-width="2"><circle cx="61" cy="71" r="6"/><circle cx="73" cy="51" r="3"/><circle cx="329" cy="98" r="4"/><circle cx="312" cy="69" r="9"/></g>
+ <path fill="#167c89" stroke="none" d="M14 216q-5-41-14-59v-20q18 10 24 49c-5-66 38-94 26-55l-17 62q40-69 30-28l-14 51zm333 0q-45-80-13-49l22 25q-44-119-5-68l20 63q3-57 19-63v91z"/>
+ <path d="M0 211H390V251H0" fill="#f6ede0" stroke="none"/><path d="M0 212H390" stroke="#147585"/>
+ <ellipse cx="198" cy="233" rx="111" ry="8" fill="#d5c9b7" stroke="none"/>
+ <rect x="112" y="16" width="166" height="212" rx="15" fill="#d74332"/>
+ <rect x="109" y="12" width="166" height="211" rx="14" fill="#ff6951"/>
+ <rect x="118" y="20" width="148" height="114" rx="8" fill="#ccf3ef"/>
+ <path fill="white" d="M119 54l32-32h19l-50 51m0 7 57-58h7l-64 65" stroke="none"/>
+ ${balls.map(capsule).join('')}
+ <path fill="#ff6951" d="M110 127h164v18H110" stroke="none"/>
+ <path d="M119 127h146"/>
+ <rect x="152" y="143" width="80" height="71" rx="10" fill="white"/>
+ <path d="M162 207v-7q0-10 10-10h40q10 0 10 10v7Z" fill="#173653"/>
+ <path d="M241 154h21v25h-21z" fill="#ffcb41"/><path d="M251 160v12" stroke-width="4"/>
+ <circle cx="192" cy="166" r="18" fill="#ffc438"/>
+ <g class="crank"><rect x="177" y="161" width="30" height="10" rx="4" fill="#fff"/></g>
+ <g transform="translate(119 150) scale(.67)" fill="#fff"><path d="M0 21C0-6 36-6 36 21q-18 8-36 0Z"/><path d="M6 25q3 5-3 9m12-9v13m8-13v10m7-10q-2 5 4 9"/><path d="M10 15v1m16-1v1"/></g>
+ <path d="M122 224v6h20v-6m100 0v6h20v-6" fill="#103556"/>
+ </svg>`
+}
+function turnHandle(){
+ const stage=$('.machine')
+ if(!stage||stage.classList.contains('turning'))return
+ stage.classList.add('turning')
+ $('.draw').disabled=true
+ setTimeout(()=>{if(stage.isConnected)buy(-1)},480)
+}
+
 let lastHour
 function home(){
  lastHour=date().slice(0,13)
@@ -49,7 +90,7 @@ function home(){
  let i=today();if(!lessons[i])i=Math.max(0,lessons.findIndex((_,j)=>!done(j)))
  const d=done(i),night=n>=4
  show(`<div style="--img:url(${img}.webp);--size:${img*100}cqw;--x:${x}%;--lx:${lx}%;--sea:${sea};--sky:${sky};--ink:${night?'white':'#071b43'};--paper:${night?'#052153':'white'}" class="home tone${n}">
- <div class="hud"><div class="logo" >${icon(5)}マネリウム</div><button class="gear" aria-label="設定" onclick="settings()">${icon(6)}</button><div class="wallet"><b>${icon(7)} ${state.coins}</b><b>${icon(8)} ${Math.floor(count()/5)}</b></div><div class="level">Lv.${1+Math.floor(count()/3)} <progress value="${count()%3}" max="3"></progress></div></div><div class="hero">
+ <div class="hud">${wordmark(n)}<button class="gear" aria-label="設定" onclick="settings()">${icon(6)}</button><div class="wallet"><b>${icon(7)} ${state.coins}</b><b>${icon(8)} ${Math.floor(count()/5)}</b></div><div class="level">Lv.${1+Math.floor(count()/3)} <progress value="${count()%3}" max="3"></progress></div></div><div class="hero">
  ${state.owned.map(k=>'<span class="fish" style="top:'+(6+k%4*21)+'%;left:'+(3+Math.floor(k/4)*17)+'%">'+animals[k]+'</span>').join('')}
  <button class="booth" aria-label="入館料を受け取る" onclick="tank()"></button></div>
  <div><div class="ticket"><b>No.${num(i)}<br>/ 365</b><div>1月${i+1}日　${i===today()?'今日の授業':'1月の授業'}<strong>${lessons[i].title}${d?' ✓':''}</strong></div></div>
@@ -115,13 +156,13 @@ function collect(){const c=cash();state.coins+=c;state.clock+=c===120?Date.now()
 function shop(){
  const remaining=8-state.owned.length
  const action=!remaining?'<h2>全8種類、そろったよ！</h2>':state.coins>=20?
- btn('ガチャを回す　'+icon(7)+' 20','buy(-1)','primary draw'):
+ btn('ガチャを回す　'+icon(7)+' 20','turnHandle()','primary draw'):
  '<p>あと'+(20-state.coins)+'コインで1回まわせるよ</p>'+btn(cash()?'入館料を受け取る':'授業でコインを集める',cash()?'tank()':'study()','primary draw')
- show('<div class="shopTop"><h1>海のなかまガチャ</h1><b>'+icon(7)+state.coins+'</b></div><div class="machine" role="img" aria-label="クラゲのカプセルマシン"></div><div class="counter">'+action+
+ show('<div class="shopTop"><h1>水族館のガチャ</h1><b>'+icon(7)+state.coins+'</b></div><div class="machine" role="img" aria-label="水族館のカプセルマシン">'+dispenser()+'</div><div class="counter">'+action+
  (remaining?'<small>1回20コイン ・ 未入手の'+remaining+'種から均等に抽選</small>':'')+'</div>'+
- '<div class="shelf"><h2>選んでお迎え <small>'+state.owned.length+' / 8</small></h2><div class="pets">'+animals.map((art,i)=>{
+ '<div class="shelf"><h2>海のなかま <small>'+state.owned.length+' / 8</small></h2><div class="pets">'+animals.map((art,i)=>{
  const owned=state.owned.includes(i)
- return '<button '+(owned?'disabled':'onclick="inspectPet('+i+')"')+'>'+art+species[i]+'<small>'+(owned?'お迎え済み':icon(7)+' 30')+'</small></button>'
+ return '<button '+(owned?'disabled':'onclick="inspectPet('+i+')"')+'>'+'<em>No. '+String(i+1).padStart(2,'0')+'</em>'+art.replace('role="img"','aria-hidden="true"')+species[i]+'<small>'+(owned?'お迎え済み':icon(7)+' 30')+'</small></button>'
  }).join('')+'</div></div>',3,'store')
 }
 function inspectPet(i){
