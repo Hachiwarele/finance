@@ -1,6 +1,6 @@
-const cacheName='manerium-test-7'
-const files=['./','icon.png','app.webmanifest','../course.js','../style.css?v=6','test.css?v=7','sea.webp','harbor.webp',
- ...['year','academy','reef','lab','record','extra','tide','port','test'].map(n=>n+'.js?v=7'),
+const cacheName='manerium-test-8'
+const files=['./','icon.png','app.webmanifest','../course.js','../style.css?v=6','test.css?v=8','sea.webp','harbor.webp','prints.webp',
+ ...['year','academy','reef','lab','record','extra','tide','port','museum','voyage','test'].map(n=>n+'.js?v=8'),
  ...['2','3','guide','reef','ocean','animals','machine'].map(n=>'../'+n+'.webp'),
  ...['life','rare','sea'].flatMap((s,i)=>Array.from({length:[6,5,3][i]},(_,k)=>s+k+'.webp'))]
 const paths=files.map(f=>new URL(f,self.location).pathname)
@@ -17,7 +17,7 @@ self.addEventListener('fetch',e=>{
  e.respondWith((async()=>{
  const c=await caches.open(cacheName)
  if(i===0||u.search!==new URL(files[i],self.location).search){
-  try{const r=await fetch(e.request);if(r.ok)return r}catch{}
+  try{const r=await fetch(e.request,{cache:'no-cache'});if(r.ok)return r}catch{}
  }
  return (await c.match(files[i]))||fetch(e.request)
  })())

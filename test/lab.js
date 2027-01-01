@@ -136,8 +136,14 @@ Yが100に戻るための上昇率は？|100%|50%|25%|150%|50から100には2倍
  return {chapter:+chapter-1,title,caption,rows:rows.split(';').map(r=>r.replace(/([0-9]),(?=[0-9]{3}円)/g,"$1").split(",")),cols:cols.split(','),tip,links,qs:questions.map(q=>q.split('|'))}
 })
 
-function labList(){
- page('資料を読む',labData.map((a,k)=>({a,k})).sort((x,y)=>x.a.chapter-y.a.chapter).map(({a,k})=>btn('<small>第'+(a.chapter+1)+'章　'+a.caption+'</small><br>'+a.title+'　'+(state.special.includes('-10_'+k)?'✓':'›'),'startLab('+k+')')).join('')+btn('マップへ','study()'),1,'実践編　各3問')
+function labList(open=-1){
+ const sections=seas.map((name,c)=>{
+ const entries=labData.map((a,k)=>({a,k})).filter(({a})=>a.chapter===c)
+ const complete=entries.filter(({k})=>state.special.includes('-10_'+k)).length
+ return '<details class="reading" '+(c===open?'open':'')+'><summary>'+topicName(c)+'　'+complete+'/'+entries.length+'</summary>'+entries.map(({a,k})=>btn('<small>'+a.caption+'</small><br>'+a.title+'　'+(state.special.includes('-10_'+k)?'✓':'›'),'startLab('+k+')','savedRow')).join('')+'</details>'
+ })
+ if(open>0)sections.unshift(...sections.splice(open,1))
+ page('資料を読む',sections.join('')+btn('マップへ','study()','plain'),1,labData.length+'テーマ　各3問 ・ 満点で ✓')
 }
 function startLab(k){
  target=k;current=-10
@@ -150,7 +156,7 @@ function candleChart(){
 function exhibit(id){
  const a=labFor(id)
  if(!a)return ''
- return '<div class="exhibit">'+a.caption+(a===labData[1]?candleChart():'')+'<table>'+[['',...a.cols],...a.rows].map(row=>'<tr>'+row.map(x=>'<td>'+(/^\d{4,}$/.test(x)?Number(x).toLocaleString('ja-JP'):x)+'</td>').join('')+'</tr>').join('')+'</table>'+[...a.links].map(s=>'<a target="_blank" rel="noopener" href="'+docs[s][1]+'">'+docs[s][0]+' ↗</a>').join('')+'</div>'
+ return '<div class="exhibit">'+(a.links===''&&exhibits.includes(a)?a.title+' ・ 架空の例':a.caption)+(a===labData[1]?candleChart():'')+'<table>'+[['',...a.cols],...a.rows].map(row=>'<tr>'+row.map(x=>'<td>'+(/^\d{4,}$/.test(x)?Number(x).toLocaleString('ja-JP'):x)+'</td>').join('')+'</tr>').join('')+'</table>'+[...a.links].map(s=>'<a target="_blank" rel="noopener" href="'+docs[s][1]+'">'+docs[s][0]+' ↗</a>').join('')+'</div>'
 }
 function seaStyle(k){return '--scene:url(sea'+Math.floor(k/4)+'.webp);--spot:'+k%2*100+'% '+Math.floor(k%4/2)*100+'%'}
 

@@ -248,3 +248,56 @@ main.page>header small{color:#a6e6ed;font-size:13px}
 .shortfall,.fedToday{text-align:center;color:#366474;padding:15px 0}
 #feedback{scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom))}
 @media(prefers-reduced-motion:reduce){.harbor .walker,.step{animation-play-state:paused}}
+
+/* Illustrated chapter directory and museum collection */
+.print{display:block;aspect-ratio:1;background:#8dcdd6 url(prints.webp) no-repeat;background-size:300% 400%;border-radius:5px}
+.print.faded{filter:grayscale(1);opacity:.46}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 11px;margin:20px 0}
+.printCard{padding:7px 7px 10px;box-shadow:0 2px 0 #bfd9df;border-radius:8px;font-size:clamp(12px,3.4cqw,15px)}
+.printCard>.print{margin-bottom:7px}
+.printCard>small,.office small,.route small{display:block;font-size:12px;color:#306575}
+.souvenir{margin:20px 4% 22px;background:white;padding:12px;box-shadow:0 4px 10px #18365318;rotate:-1.4deg}
+.souvenir figcaption{text-align:center;padding:10px 0 0;letter-spacing:.06em;font-size:14px}
+.framed,.route,.office{display:flex;width:100%;text-align:left;align-items:center;gap:12px;padding:12px;margin:10px 0;font-size:15px;line-height:1.5}
+.route .print,.office .print,.framed .print{flex:0 0 18%;min-width:0}
+.route>span+span,.office>span+span{flex:1;min-width:0}
+.route{border-radius:0;border-bottom:1px solid #dce9ed;margin:0;font-size:13px}
+.route b,.office b{display:block;font-size:clamp(14px,3.9cqw,17px)}
+.route progress{width:60%;height:8px;accent-color:#008781}
+.routes{border-radius:16px;overflow:hidden}
+.office{color:#fff;background:#113e57;padding:10px 14px}
+.office small{color:#a8e7ed}.office .print,.framed .print{border:3px solid white;rotate:-3deg}
+.framed{background:white;box-shadow:0 2px #b2dbe2;font-size:14px}
+.framed .print{flex-basis:34%;box-shadow:0 2px 6px #173a5c30}
+.framed b{font-size:19px}
+.lessonPrint{width:clamp(94px,35cqw,150px);margin:0 auto 14px;border-radius:50%;box-shadow:0 0 0 4px #fff,0 0 0 6px #b3e8ec}
+.reading summary{cursor:pointer;font-size:15px}
+.notebookLink{display:block;width:100%;background:#fff;color:#006271;box-shadow:0 2px #abdce1;padding:12px 8px;margin:12px 0}
+.savedRow{font-size:15px;border-radius:0;text-align:left;border-bottom:1px solid #c8dce0;width:100%;padding:14px}
+.savedRow small{color:#086977}.reading .savedRow{padding-inline:0}
+/* One area for the question, another for the solution */
+.trackQuiz,.trackQuiz>div,.marker{display:flex;align-items:center}
+.trackQuiz{gap:14px;margin-top:-9px}
+.trackQuiz>div{flex:1;gap:4px}
+.trackQuiz i,.answerLog li>span{flex:1;text-align:center;font-size:12px;border-radius:12px;background:#d7e9f1;color:white;line-height:18px;font-style:normal;min-height:18px}
+.trackQuiz .hit,.answerLog .hit{background:#00857a}
+.trackQuiz .miss,.answerLog .miss{background:#c74b49}
+.trackQuiz .now{background:#fff;border:2px solid #0d7696}
+.marker{gap:4px;background:transparent;padding:4px;font-size:13px;color:#175675}
+.marker[aria-pressed=true]{color:#b52646}.marker svg{width:19px}
+#choices .row{margin:9px 0;line-height:1.45;padding:14px;border-width:1px;box-shadow:0 2px #bddde4}
+#choices .plain{text-decoration:none;color:#406079}
+#feedback .note h2{font-size:19px;margin:0 0 6px}.chosen{font-size:14px;color:#5d4158}
+.finishBoard{display:flex;align-items:center;gap:14px;margin:18px 0 14px;border-radius:20px;color:white;padding:19px 14px;background:linear-gradient(95deg,#021b3944,#021b39ce 56%),var(--scene) var(--spot)/200% 200%;line-height:1.45}
+.finishBoard>.pet{flex:0 0 31%;filter:drop-shadow(0 4px 7px #06213a70)}
+.finishBoard b{font-size:36px;display:block}.finishBoard small{font-size:17px}
+.finishBoard strong{font-size:15px;display:block}
+.answerLog ul{padding:0;margin:8px 0 0}
+.answerLog li{display:flex;gap:10px;font-size:14px;padding:10px 0;border-top:1px solid #d9ebed}
+.answerLog li>span{flex:0 0 20px;height:20px;line-height:20px}.answerLog b{display:block;color:#006771}
+@media(prefers-reduced-motion:no-preference){.finishBoard>.pet{animation:arrive .38s ease-out}}
+@media(max-height:680px){.lessonPrint{width:24cqw}.page>header h1{font-size:19px}#choices .row{padding:11px 12px}}
+
+.example .worked{padding:10px;margin:12px 0 0;background:white}.worked summary{color:#005e63;cursor:pointer}
+.boxLink{width:100%;background:#ffcf58;box-shadow:0 4px #d88e30;margin:4px auto 9px}
+.print,.route,.office,.finishBoard{min-width:0}

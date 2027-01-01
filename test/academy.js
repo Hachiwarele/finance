@@ -61,18 +61,15 @@ function diagram(l){
  return '<div class="formula"><span>'+a+'</span>'+s+'<span>'+b+'</span><strong>'+ (l.key.split('<br>')[0].includes('× 100')?'× 100 ':'')+'→ '+c+'</strong></div>'
 }
 const seas='はじまりの浅瀬 サンゴ礁の楽園 海藻の迷宮 沈没船 海底洞窟 真珠の王国 荒れる大海原 氷の海 海底遺跡 海底火山 発光生物の深海 深海の神殿'.split(' ')
-function chooseChapter(){page('航海図',yearPlan.map((s,k)=>{
- const n=lessons.slice(chapters[k],chapters[k+1]).filter((l,i)=>done(chapters[k]+i)).length
- return btn('<small>'+seas[k]+'　'+n+' / '+(chapters[k+1]-chapters[k])+'</small><br>'+ (k+1)+'　'+topicName(k)+'　›<div class="bar" style="width:'+100*n/(chapters[k+1]-chapters[k])+'%"></div>','study('+zoneOf(chapters[k])+')')
-}).join('')+btn('現在地','study()','primary'))}
+function chooseChapter(){routes()}
 function study(unit=zoneOf(Math.max(0,nextLesson()))){
  region=Math.min(starts.length-1,Math.max(0,unit))
  const first=starts[region],end=starts[region+1]||365,chapter=chapterOf(first),part=region-zoneOf(chapters[chapter]),id=nextLesson()
  const chunk=lessons.slice(first,end),cleared=chunk.filter((_,j)=>done(first+j)).length
  const steps=chunk.map((l,j)=>{
  const i=first+j,x=[49,30,37,65,55][j],boss=lastOf(i)
- const label=done(i)?stars(i):boss?'ボス戦':i===id?'次はここ':isLocked(i)?'未解放':'挑戦'
- return `<button aria-label="第${i+1}講 ${l.title}" class="stone ${done(i)?'clear':isLocked(i)?'shut':'ready'} ${boss?'boss':''}" style="left:${x}%;top:${53+94*j}px" onclick="${isLocked(i)?'gate('+i+')':'lesson('+i+')'}"><b>${boss?'♛':i+1}</b><span>${label}</span></button>`
+ const label=pausedLesson()?.i===i?'再開':done(i)?stars(i):boss?'ボス戦':i===id?'次はここ':isLocked(i)?'未解放':'挑戦'
+ return `<button aria-label="第${i+1}講 ${l.title}" class="stone ${done(i)?'clear':isLocked(i)?'shut':'ready'} ${boss?'boss':''}" style="left:${x}%;top:${53+94*j}px" onclick="${isLocked(i)?'gate('+i+')':'openLesson('+i+')'}"><b>${boss?'♛':i+1}</b><span>${label}</span></button>`
  }).join('')
  const jump=id>=0&&first>id&&first>state.jump
  const secret=chunk.every((_,j)=>state.scores[first+j]===5)
@@ -82,13 +79,13 @@ function study(unit=zoneOf(Math.max(0,nextLesson()))){
  show(dailyBar()+`<section class="reef scenic" style="${seaStyle(chapter)};--h:${[0,14,28,49,67,-24,23,54,-13,-32,73,44][chapter]}deg;--shade:${1-.045*chapter}"><header>${mapHead}</header>
  <div class="trail" style="height:${Math.max(240,94*chunk.length+27)}px"><div class="shoal">${guide}</div>${chunk.length>1?'<svg viewBox="0 0 100 495" preserveAspectRatio="none"><path d="M49 53 C26 113 20 196 37 241 S79 322 55 429" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10" vector-effect="non-scaling-stroke"/></svg>':''}${steps}</div>
  <div class="island">${jump?btn('飛び級テスト','gate('+first+')','isle'):btn(chestArt(chapter,treasure)+(treasure?'宝箱 ✓':cleared===chunk.length?'宝箱を開ける':'宝箱　'+cleared+'/'+chunk.length),'chest('+region+')','isle')}${end<365?btn('次の海域 ›','study('+(region+1)+')','isle'):''}</div></section><div class="dock">`+
- btn('資料室　'+labData[chapter].title+'　›','labList()')+btn('航海図　'+count()+' / 365','chooseChapter()')+
+ resumeLink()+notebookLink()+officeLink(chapter)+btn('資料室　'+labData[chapter].title+'　›','labList('+chapter+')')+btn('航海図　'+count()+' / 365','chooseChapter()')+
  (part===2?btn('中間試験','exam('+(end-1)+',-5)'):'')+
  (treasure?btn('寄り道　海底の宝探し','exam('+(end-1)+',-6)'):'')+
  (secret?btn('秘密の海域','exam('+(end-1)+',-7)'):'')+
  (lastOf(end-1)?btn('特別授業　'+topicName(chapter),'specialLesson('+chapter+')'):'')+
  (state.mistakes.length?btn('苦手を復習　'+state.mistakes.length+'問','review()'):'')+
- '<details><summary>この章の授業</summary>'+lessons.slice(chapters[chapter],chapters[chapter+1]).map((l,j)=>{const i=chapters[chapter]+j;return btn(i+1+'　'+l.title+' '+stars(i),isLocked(i)?'gate('+i+')':'lesson('+i+')')}).join('')+'</details></div>',1,'map')
+ '<details><summary>この章の授業</summary>'+lessons.slice(chapters[chapter],chapters[chapter+1]).map((l,j)=>{const i=chapters[chapter]+j;return btn(i+1+'　'+l.title+' '+stars(i),isLocked(i)?'gate('+i+')':'openLesson('+i+')')}).join('')+'</details></div>',1,'map')
 }
 function specialLesson(k){
  const prompts=['受け取った利息を使う場合と残す場合で、翌年の元本を並べてみよう。','注文を出した時点と実際に売買が成立した時点を分けて考えよう。','同じ株価でも利益が半分になるとPERは2倍。利益の期間をそろえてみよう。','売上と入金のタイミングの違いを見つけよう。','借入返済と営業で生まれる現金を並べてみよう。','利益が半分でも配当が同じなら、配当性向は2倍になる。','円安で売上と原価の両方が上がったら、差額を見よう。','指数と商品の比較では通貨・期間・分配金の扱いをそろえよう。','所得控除は課税対象を、税額控除は税額を減らす。','必要な保障から、公的保障と手持ちの資金を順番に引こう。','同じ金利上昇でも貸す側と借りる側で影響は違う。','収入が減った場合に何か月分の生活費を現金で賄えるか書き出そう。']

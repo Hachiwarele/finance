@@ -64,7 +64,7 @@ function reception(){
  btn('入館料を受け取る　'+cash()+' / '+capacity(),'collect()','primary')+
  '<div class="wings">'+rooms.map((s,k)=>btn(s+'<br>'+state.tanks[k].length+'種','room('+k+')','wing w'+k)).join('')+'</div>'+
  (featured.length?btn('特別展　光る海の仲間たち　›','exhibition()'):'')+
- crew()+'<details><summary>入館料の記録</summary>'+Array.from({length:7},(_,k)=>'<div>'+dayAt(k).slice(5)+'　'+(state.income[dayAt(k)]||0)+' コイン</div>').join('')+'</details>'
+ printStand()+crew()+'<details><summary>入館料の記録</summary>'+Array.from({length:7},(_,k)=>'<div>'+dayAt(k).slice(5)+'　'+(state.income[dayAt(k)]||0)+' コイン</div>').join('')+'</details>'
 }
 function exhibition(){
  page('光る海の仲間たち','<div class="catchgrid">'+state.owned.filter(i=>grades[i]>=2||evolved(i)).map(i=>btn(animals[i]+'<br>'+species[i],'inspectPet('+i+')','prizeCard')).join('')+'</div>'+btn('水族館へ','tank()'),2,'進化・SR以上')

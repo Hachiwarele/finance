@@ -19,7 +19,7 @@ function tasksView(){
  return '<section class="checklist"><div class="dayHead"><span>ログイン済み　'+icon(7)+' 2</span><b>'+done+' / 4</b></div>'+entries.map(([label,val,max,go],k)=>{
   const ok=k===3?dailyDone():d.claimed.includes(k)
   return btn('<i>'+(ok?'✓':'')+'</i><span>'+label+(k===3?' <small>3問正解</small>':'')+(!ok&&max>1?'<small>　'+val+'/'+max+'</small>':'')+'</span><b>'+(ok?'達成':icon(7)+(k===3?10:4))+'</b>',go,'taskLine'+(ok?' checked':''))
- }).join('')+'</section>'+studyDesk()+monthBadge(dayKey().slice(0,7))+btn('学習マップへ','study()','plain')
+ }).join('')+'</section>'+studyDesk()+notebookLink()+monthBadge(dayKey().slice(0,7))+btn('学習マップへ','study()','plain')
 }
 function storeTabs(exchange){
  return '<div class="storeTabs">'+btn('カプセル','shop()',exchange?'':'here')+btn('交換所','exchangeShop()',exchange?'here':'')+'</div>'

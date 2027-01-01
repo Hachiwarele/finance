@@ -103,12 +103,12 @@ function home(){
  const h=+date().slice(11,13), n=state.theme|| (h<5?5:h<8?1:h<17?2:h<19?3:4)
  const [img,x,lx,sea,sky]=[null,[3,0,0,'#9ce1ff','#89d6ef'],[2,0,0,'#2acff3','#70edff'],[3,50,42.2,'#e199b7','#9574dc'],[2,100,73,'#031d46','#063466'],[3,100,84.4,'#031934','#0e3463']][n]
  login()
- const id=nextLesson(),d=id<0,i=d?lessons.length-1:id,night=n>=4
+ const paused=pausedLesson(),id=paused?.i??nextLesson(),d=id<0,i=d?lessons.length-1:id,night=n>=4
  show(`<div style="--lx:${lx}%;--sea:${sea};--sky:${sky};--ink:${night?'white':'#071b43'};--paper:${night?'#052153':'white'}" class="home tone${n}">
  <div class="hud">${wordmark(n)}<button class="gear" aria-label="設定" onclick="settings()">${icon(6)}</button><div class="wallet"><b>${icon(7)} ${state.coins}</b><b>${icon(8)} ${state.points}</b></div><div class="level">Lv.${1+Math.floor(count()/3)} <progress value="${count()%3}" max="3"></progress></div></div><div class="hero">
  ${habitat(img,x)}</div>
  <div>${dailyBar()}<div class="ticket"><b>No.${num(i)}<br>/ ${lessons.length}</b><div>第${chapterOf(i)+1}章　${d?'修了':'第'+(i+1)+'講'}<strong>${d?'最後の講まで到達！':lessons[i].title}</strong></div></div>
- ${btn(d?'復習する':count()?'続きから ▶':'学習する ▶',d?'study()':'lesson('+i+')',d?'primary mint':'primary')}</div></div>`,0,'')
+ ${btn(paused?(paused.at+1)+'問目から再開 ▶':d?'復習する':count()?'続きから ▶':'学習する ▶',paused?'resumeLesson()':d?'study()':'lesson('+i+')',d?'primary mint':'primary')}</div></div>`,0,'')
 }
 const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円'
 function sim(){
@@ -119,6 +119,7 @@ function sim(){
 let queue,pos,score,current,options,locked
 function getQ(id){
  const [i,j]=id.split('-').map(Number),q=j>=20?labFor(id).qs[(j-20)%3]:i<31&&j===5?plus[i]:lessons[i].qs[j]
+ if(i===0&&(j===2||j===4))return [q[0].replace('同じ条件で','100万円を年5%で'),...q.slice(1)]
  if(q.length===6)return q
  const [,v,u]=q[1].match(/^(-?[\d.]+)(.*)$/),n=Number(v),step=Math.abs(n)>=100?10:Math.abs(n)>=1?1:0.1
  const alt=[...new Set([n*2,n/2,n+step,n+2*step,n+3*step,n+4*step].map(a=>+a.toFixed(2)).filter(a=>a!==n&&(!Number.isInteger(n)||Number.isInteger(a))))].slice(0,3)
@@ -132,7 +133,7 @@ async function restore(file){
  if(!file)return
  try{
  const s=JSON.parse(await file.text()),valid=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max
- if(!valid(s.theme,5)||!valid(s.coins,1e8)||!valid(s.clock,Date.now()+600000)||!Array.isArray(s.days)||!s.days.every(d=>/^\d{4}-\d\d-\d\d$/.test(d))||!s.owned.every(i=>valid(i,199))||!s.mistakes.every(x=>typeof x==='string'&&/^\d{1,3}-\d{1,2}$/.test(x)&&+x.split("-")[0]<365&&(+x.split("-")[1]< (+x.split("-")[0]<31?6:15)||!!labFor(x)))||Array.isArray(s.scores)||!Object.entries(s.scores).every(([k,v])=>String(+k)===k&&valid(+k,364)&&valid(v,5)))throw Error()
+ if(!valid(s.theme,5)||!valid(s.coins,1e8)||!valid(s.clock,Date.now()+600000)||!Array.isArray(s.days)||!s.days.every(d=>/^\d{4}-\d\d-\d\d$/.test(d))||!s.owned.every(i=>valid(i,199))||!s.mistakes.every(validQuestion)||(s.marks!==undefined&&(!Array.isArray(s.marks)||!s.marks.every(validQuestion)))||(s.paused!=null&&!validRun(s.paused))||Array.isArray(s.scores)||!Object.entries(s.scores).every(([k,v])=>String(+k)===k&&valid(+k,364)&&valid(v,5)))throw Error()
  if(new Set(s.owned).size!==s.owned.length||!Array.isArray(s.owned)||!Array.isArray(s.mistakes))throw Error()
  if(s.logins!==undefined&&(![s.tasks,s.logins].every(a=>Array.isArray(a)&&a.every(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)))||!s.history||!Object.values(s.history).every(n=>valid(n,1e6))))throw Error()
  if(s.trial){
@@ -185,7 +186,7 @@ const stars=i=>!done(i)?'':state.scores[i]===5?'★★★':state.repeated?.[i]?'
 function chest(u){
  if(!lessons.slice(starts[u],starts[u+1]).every((_,j)=>done(j+starts[u])))return page('海域の宝箱','この海域の全コマに合格すると開きます。'+btn('戻る','study('+u+')'))
  if(!state.chests.includes(u)){state.chests.push(u);state.coins+=20;state.tickets++;save();tone(880)}
- page('宝箱　開封済み','<article>'+chestArt(chapterOf(starts[u]),true)+'コイン 20枚 ・ お守り券 1枚</article>'+btn('マップへ','study('+u+')'))
+ page('宝箱　開封済み','<article>'+chestArt(chapterOf(starts[u]),true)+'コイン 20枚 ・ お守り券 1枚</article>'+officeLink(chapterOf(starts[u]))+(u+1<starts.length?btn('次の海域へ　›','study('+(u+1)+')','primary'):'')+btn('マップへ','study('+u+')'))
 }
 let target,wrong,challengeDay
 function gate(i){
@@ -195,15 +196,20 @@ function gate(i){
 function lesson(i,slide=0){
  if(isLocked(i))return gate(i)
  const l=lessons[i],src=sources[l.ref],question=getQ(i+'-1')
- const slides=['<div class="topic">'+animals[[2,1,4,7,20,5,15][zoneOf(i)%7]]+'</div><p>'+l.story+'</p>'+diagram(l),
- '<div class="tip">'+icon(5)+'<p>'+l.key+'</p></div><div class="example">'+question[0]+'<strong>↓　'+question[1]+'</strong>'+question[5]+'</div>',
+ const slides=[displayPrint(chapterOf(i),'lessonPrint')+'<p>'+l.story+'</p>'+(l.chart?diagram(l):''),
+ '<div class="tip">'+icon(5)+'<p>'+l.key+'</p></div><div class="example">'+question[0]+'<details class="worked"><summary>答えと計算を見る</summary><strong>'+question[1]+'</strong>'+question[5]+'</details></div>',
  i===0?'<b>100万円を運用</b><p>年利 <span id="r"></span><input id="rate" aria-label="年利" type="range" value="5" min="0" max="10" oninput="sim()">期間 <span id="y"></span><input aria-label="期間" id="years" type="range" min="1" max="30" value="2" oninput="sim()"></p><div id="chart"></div>':''].filter(Boolean)
  page(l.title,'<article class="slides">'+slides[slide]+'</article><small>仮定の数値　<a target="_blank" rel="noopener" href="'+src[1]+'">参考資料</a></small>'+
  (slide===slides.length-1?btn('5問に挑戦','start('+i+')','primary'):btn('次へ　›','lesson('+i+','+(slide+1)+')','primary'))+
  (slide?btn('前へ','lesson('+i+','+(slide-1)+')','plain'):'')+btn('マップに戻る','study('+zoneOf(i)+')','plain'),1,'第'+(i+1)+'講　 •　'+(slide+1)+' / '+slides.length)
  if(i===0&&slide===2)sim()
 }
-function start(i){if(lockedLesson(i))return gate(i);current=i;queue=i<31?pool([i]):Array.from({length:5},(_,j)=>i+'-'+(j*3+Math.floor(Math.random()*2)))
+function start(i){
+ if(lockedLesson(i))return gate(i)
+ const a=pausedLesson()
+ if(a?.i===i)return resumeLesson()
+ if(a&&a.responses.length&&!confirm('第'+(a.i+1)+'講の途中です。中断したクイズを終了して新しい5問を始めますか？'))return
+ current=i;queue=i<31?pool([i]):Array.from({length:5},(_,j)=>i+'-'+(j*3+Math.floor(Math.random()*2)))
  const c=chapterOf(i),offset=i-chapters[c]
  if(offset%5===4){
   const index=offset%10===4?13+c:c
@@ -231,16 +237,17 @@ function dailyQuiz(){
  const due=id=>state.mistakes.includes(id)?-1-difficulty(id):state.schedule[id]?.due??Date.parse(dayKey())+.5
  queue=ids.sort((a,b)=>due(a)-due(b)).slice(0,5);begin()
 }
-function begin(){region=zoneOf(+queue[0].split("-")[0]);wrong=[];pos=score=0;quiz()}
+function begin(){responses=[];region=zoneOf(+queue[0].split("-")[0]);wrong=[];pos=score=0;if(current>=0){checkpoint();save()}quiz()}
 function quiz(){
  locked=false;const q=getQ(queue[pos]);options=shuffled(q.slice(1,5))
- const mode=current>=0?lastOf(current)?'海の門 ・ ボス戦':'4問正解で合格':['苦手復習','今日の課題','飛び級','解き直し','中間試験','寄り道','秘密の海域','発展問題','特別授業','資料室','月間実力テスト'][-current-1]
- page(q[0],bossGauge()+exhibit(queue[pos])+'<div id="choices">'+options.map((a,i)=>btn(a,'answer('+i+')')).join('')+btn('わからない','answer(4)','plain')+(current===-11?'':hintFor(queue[pos]))+'</div><div id="feedback"></div>',1,mode+'　'+(pos+1)+' / '+queue.length)
+ const mode=current>=0?lastOf(current)?'海の門 ・ ボス戦':'4問正解で合格':['苦手復習','今日の課題','飛び級','解き直し','中間試験','寄り道','秘密の海域','発展問題','特別授業','資料室','月間実力テスト','あとで解く'][-current-1]
+ page(q[0],trackQuiz()+bossGauge()+exhibit(queue[pos])+'<div id="choices">'+options.map((a,i)=>btn(a,'answer('+i+')')).join('')+btn('わからない','answer(4)','plain')+(current===-11?'':hintFor(queue[pos]))+'</div><div id="feedback"></div>',1,mode+'　'+(pos+1)+' / '+queue.length)
 }
 function answer(i){
  if(locked)return;locked=true;login()
  const id=queue[pos],q=getQ(id),ok=options[i]===q[1],d=todayData()
  const old=state.mistakes.includes(id)
+ responses.push(i===4?4:q.slice(1,5).indexOf(options[i]));checkpoint()
  state.mistakes=state.mistakes.filter(x=>x!==id)
  if(ok){score++;d.right++;d.series++;d.best=Math.max(d.best,d.series);if(old)d.fixed++}
  else{state.struggles??={};state.struggles[id]=difficulty(id)+1;wrong.push(id);state.mistakes.push(id);d.series=0}
@@ -248,16 +255,16 @@ function answer(i){
  state.schedule[id]={n,due:Date.parse(dayKey())+(old||!ok?1:[1,3,7,14,30][n])*864e5}
  const a=state.attempts[dayKey()]??={total:0,right:0};a.total++;a.right+=Number(ok)
  pay();save();if($('.foe')&&current>=0&&lastOf(current))$('.foe').outerHTML=bossGauge();tone(ok?760:235)
- $('#choices').innerHTML='<article>あなたの答え　'+(options[i]||'わからない')+'</article>'
- $('#feedback').innerHTML='<div class="note '+(ok?'':'bad')+'"><h2>'+(ok?'正解！':'正解は '+q[1])+'</h2>'+q[5]+'</div>'+btn(pos===queue.length-1?'結果を見る':'次の問題','next()','primary')
- $('#feedback').scrollIntoView({block:'nearest'})
+ $('.trackQuiz').outerHTML=trackQuiz()
+ showAnswer(q,responses[pos])
 }
 function retry(){queue=wrong.slice();current=-4;begin()}
 function next(){
- if(!locked)return;locked=false;if(++pos<queue.length)return quiz()
+ if(!locked)return;locked=false;if(++pos<queue.length){if(current>=0){checkpoint();save()}return quiz()}
+ if(current>=0)delete state.paused
  login()
  const day=dayKey(),ok=score>=4,d=todayData()
- let msg='',actions=''
+ let msg='',actions='',earned=''
  if(current>=0){
   if(ok){
    const oldLevel=levelNow();if(!done(current)){state.coins+=20;msg='初回報酬 ＋20コイン'}
@@ -266,8 +273,9 @@ function next(){
    msg=stars(current)+'　'+msg
    if(lastOf(current)){msg='番人クリア！　'+msg;tone(880);tone(1320,.18)}
    const i=current+1
-   expand();actions+=milestone(oldLevel);if(i<lessons.length)actions+=btn('第'+(i+1)+'講へ　›','lesson('+i+')','primary')
-   if(starts.includes(i)||i===365)actions+=btn('宝箱へ','chest('+zoneOf(current)+')')
+   expand();actions+=milestone(oldLevel);const upcoming=i<lessons.length&&!done(i)?i:nextLesson()
+   if(upcoming>=0)actions+=btn('第'+(upcoming+1)+'講へ　›','lesson('+upcoming+')','primary')
+   if((starts.includes(i)||i===365)&&!state.chests.includes(zoneOf(current)))actions=btn(chestArt(chapterOf(current),false)+' 海域の宝箱へ','chest('+zoneOf(current)+')','boxLink')+actions
    if(current%5===0||lastOf(current)){const a=chapterOf(current)+(current%10===5?13:0);actions+=btn('資料を読む　'+labData[a].title,'startLab('+a+')')}
    actions+=btn('発展問題に挑戦','advanced('+current+')')
   }else{if(!done(current))(state.repeated??={})[current]=1;msg='あと'+(4-score)+'問で合格';actions=btn('もう一度挑戦','start('+current+')','primary')}
@@ -280,15 +288,16 @@ function next(){
  }else if(current===-3){
   if(ok){state.jump=Math.max(state.jump,target);msg='飛び級合格';actions=btn('第'+(target+1)+'講へ','lesson('+target+')')}
   else msg='4問正解で飛び級できます'
- }else if(current===-11){msg=gradeMonth();actions=testReport()+btn("実力を見る","log(1)")
+ }else if(current===-12){msg=wrong.length?'もう一度確認':'復習完了 ✓';actions=btn('保存した問題へ','notebook()')}else if(current===-11){msg=gradeMonth();actions=testReport()+btn("実力を見る","log(1)")
  }else if(current<=-5){
-  if(current===-10)actions=btn('資料室へ','labList()')
+  if(current===-10){if(target>=museumStart)earned=logJob(target-museumStart);actions=btn('資料室へ','labList()')}
   const id=current+'_'+target
   if(score===queue.length&&!state.special.includes(id)){state.special.push(id);state.points+=2;msg='満点！ 交換ポイント ＋2'}
   else msg=state.special.includes(id)?'クリア済み ✓':'初回満点で交換ポイント ＋2'
  }
+ if(current===-10&&target>=museumStart&&score<3)msg=score>=2?'合格！':'あと'+(2-score)+'問で合格'
  unique(state.days,day);pay();save()
- page(score+' / '+queue.length+' 問正解','<div class="note">'+msg+'</div>'+ (wrong.length?btn('間違えた'+wrong.length+'問を解き直す','retry()'):'')+actions+btn('マップに戻る','study()')+btn('ホームへ','home()','plain'))
+ finishView(msg,actions,earned)
 }
 const plus=[
 ['利息の差が2年後に生じる理由は？','初年の利息にも付利','年利が上がる','元本を追加した','手数料が増えた','利息が翌年の計算対象になるためです。'],
@@ -404,8 +413,8 @@ function log(t=0){
  const stamp=Array.from({length:end},(_,i)=>{const d=ym+'-'+String(i+1).padStart(2,'0');return '<div class="'+(state.passed.includes(d)?'stamp ':'')+(d===dayKey()?'todayRing':'')+'">'+(i+1)+'<small>'+(state.tasks.includes(d)?'★':state.rescued.includes(d)?'券':state.passed.includes(d)?'✓':state.logins.includes(d)?'•':'')+'</small></div>'}).join('')
  const calendar='<div class="pass">'+monthSummary(ym)+'<div class="tabs">'+btn('‹','monthDelta--;log()','tab')+ym.slice(0,4)+'年'+Number(ym.slice(5))+'月'+btn('›','monthDelta++;log()','tab')+'</div><div class="cal">'+[...'日月火水木金土'].map(d=>'<b>'+d+'</b>').join('')+'<i></i>'.repeat(first.getUTCDay())+stamp+'</div><small>• ログイン　✓ 合格　★ 課題達成</small></div>'+(canSave()?btn('お守り券で昨日の連続記録を守る','rescue()'):'<div class="rescue">お守り券　'+state.tickets+'枚</div>')
  const ability='<article><h2>'+ym+'　正答率 '+(stats[1]?Math.round(100*stats[0]/stats[1])+'%':'—')+'</h2>正解 '+stats[0]+' / '+stats[1]+'問 ・ 学習 '+Math.floor(Object.entries(state.seconds).filter(([d])=>d.startsWith(ym)).reduce((s,[d,v])=>s+v,0)/60)+'分<h2>直近7日間</h2>'+Array.from({length:7},(_,k)=>{const d=dayAt(6-k),a=state.attempts[d],pct=a?Math.round(a.right/a.total*100):0;return '<small>'+d.slice(5)+'　'+(a?pct+'%':'—')+'</small><div class="bar" style="width:'+pct+'%"></div>'}).join('')+'</article><article><h2>海域別の最高点</h2>'+annualScores()+'</article>'
- const album=trophies()+'<h2>図鑑　'+state.owned.length+' / 200</h2>'+bestiary(1,...bookState[1])+tickets()
- page('海のパスポート','<div class="tabs">'+['記録','実力','収集'].map((s,i)=>btn(s,'log('+i+')',t===i?'picked':'tab')).join('')+'</div>'+[calendar+passport(ym.slice(0,4))+yearGrid(ym.slice(0,4)),(ym===dayKey().slice(0,7)?monthBadge(ym):state.tests?.[ym]!==undefined?'<article>月間テスト　'+state.tests[ym]+' / 10</article>':'')+studyDesk()+radar()+ability,album][t]+btn('設定・バックアップ','settings()'),4)
+ const album=btn('絵はがき帳　'+printCount()+' / 12　›','gallery()')+trophies()+'<h2>図鑑　'+state.owned.length+' / 200</h2>'+bestiary(1,...bookState[1])+tickets()
+ page('海のパスポート','<div class="tabs">'+['記録','実力','収集'].map((s,i)=>btn(s,'log('+i+')',t===i?'picked':'tab')).join('')+'</div>'+[calendar+passport(ym.slice(0,4))+yearGrid(ym.slice(0,4)),(ym===dayKey().slice(0,7)?monthBadge(ym):state.tests?.[ym]!==undefined?'<article>月間テスト　'+state.tests[ym]+' / 10</article>':'')+notebookLink()+studyDesk()+radar()+ability,album][t]+btn('設定・バックアップ','settings()'),4)
 }
 let audioCtx,beat=0,region=0
 function tone(freq,delay=0,channel=2){
