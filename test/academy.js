@@ -60,7 +60,7 @@ function diagram(l){
  const [a,s,b,c]=l.chart
  return '<div class="formula"><span>'+a+'</span>'+s+'<span>'+b+'</span><strong>'+ (l.key.split('<br>')[0].includes('× 100')?'× 100 ':'')+'→ '+c+'</strong></div>'
 }
-const seas=['朝の浅瀬','珊瑚の森','銀の回廊','潮目の丘','真珠の入り江','夕凪の礁','星の水路','沖の岩棚','月の砂浜','海藻の庭','海底火山','夜光の深海']
+const seas='はじまりの浅瀬 サンゴ礁の楽園 海藻の迷宮 沈没船 海底洞窟 真珠の王国 荒れる大海原 氷の海 海底遺跡 海底火山 発光生物の深海 深海の神殿'.split(' ')
 function chooseChapter(){page('航海図',yearPlan.map((s,k)=>{
  const n=lessons.slice(chapters[k],chapters[k+1]).filter((l,i)=>done(chapters[k]+i)).length
  return btn('<small>'+seas[k]+'　'+n+' / '+(chapters[k+1]-chapters[k])+'</small><br>'+ (k+1)+'　'+topicName(k)+'　›<div class="bar" style="width:'+100*n/(chapters[k+1]-chapters[k])+'%"></div>','study('+zoneOf(chapters[k])+')')
@@ -79,10 +79,10 @@ function study(unit=zoneOf(Math.max(0,nextLesson()))){
  const mapHead=btn('‹','study('+(region-1)+')','arrow')+btn('<small>第'+(chapter+1)+'章 ・ '+seas[chapter]+' '+(part+1)+'</small><br>'+topicName(chapter)+' ⌄','chooseChapter()','chapterName')+btn('›','study('+(region+1)+')','arrow')
  const treasure=state.chests.includes(region)
  const guide=animals[(chapter*7+part+2)%animals.length]
- show(dailyBar()+`<section class="reef" style="--h:${[0,14,28,49,67,-24,23,54,-13,-32,73,44][chapter]}deg;--shade:${1-.045*chapter}"><header>${mapHead}</header>
+ show(dailyBar()+`<section class="reef scenic" style="${seaStyle(chapter)};--h:${[0,14,28,49,67,-24,23,54,-13,-32,73,44][chapter]}deg;--shade:${1-.045*chapter}"><header>${mapHead}</header>
  <div class="trail" style="height:${Math.max(240,94*chunk.length+27)}px"><div class="shoal">${guide}</div>${chunk.length>1?'<svg viewBox="0 0 100 495" preserveAspectRatio="none"><path d="M49 53 C26 113 20 196 37 241 S79 322 55 429" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10" vector-effect="non-scaling-stroke"/></svg>':''}${steps}</div>
- <div class="island">${jump?btn('飛び級テスト','gate('+first+')','isle'):btn(treasure?'宝箱 ✓':cleared===chunk.length?'宝箱を開ける':'宝箱　'+cleared+'/'+chunk.length,'chest('+region+')','isle')}${end<365?btn('次の海域 ›','study('+(region+1)+')','isle'):''}</div></section><div class="dock">`+
- btn('航海図　'+count()+' / 365','chooseChapter()')+
+ <div class="island">${jump?btn('飛び級テスト','gate('+first+')','isle'):btn(chestArt(chapter,treasure)+(treasure?'宝箱 ✓':cleared===chunk.length?'宝箱を開ける':'宝箱　'+cleared+'/'+chunk.length),'chest('+region+')','isle')}${end<365?btn('次の海域 ›','study('+(region+1)+')','isle'):''}</div></section><div class="dock">`+
+ btn('資料室　'+labData[chapter].title+'　›','labList()')+btn('航海図　'+count()+' / 365','chooseChapter()')+
  (part===2?btn('中間試験','exam('+(end-1)+',-5)'):'')+
  (treasure?btn('寄り道　海底の宝探し','exam('+(end-1)+',-6)'):'')+
  (secret?btn('秘密の海域','exam('+(end-1)+',-7)'):'')+
@@ -96,7 +96,7 @@ function specialLesson(k){
 }
 function bossGauge(){
  if(current<0||!lastOf(current))return ''
- return '<div class="foe">'+animals[199-chapterOf(current)]+'<div>海の番人　'+Math.min(score,4)+' / 4<div class="bar" style="width:'+Math.min(100,score*25)+'%"></div></div></div>'
+ return '<div class="foe">'+animals[188+chapterOf(current)]+'<div>海の番人　'+Math.min(score,4)+' / 4<div class="bar" style="width:'+Math.min(100,score*25)+'%"></div></div></div>'
 }
-function hintFor(id){const l=lessons[+id.split('-')[0]];return '<details class="hint"><summary>クラゲのヒント</summary><div class="tip">'+icon(5)+'<p>'+l.key+'</p></div></details>'}
+function hintFor(id){const l=lessons[+id.split('-')[0]];return '<details class="hint"><summary>クラゲのヒント</summary><div class="tip">'+icon(5)+'<p>'+(labFor(id)?.tip||l.key)+'</p></div></details>'}
 
