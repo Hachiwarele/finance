@@ -27,9 +27,9 @@ function bestiary(from=0,filter=-1,pageIndex=0){
  const ids=species.map((_,i)=>i).filter(i=>filter===-1||filter===5&&state.owned.includes(i)||filter===6&&!state.owned.includes(i)||grades[i]===filter)
  const max=Math.max(0,Math.ceil(ids.length/16)-1)
  const tabs=['すべて',...rarities,'入手済','未入手']
- return '<div id="book'+from+'"><div class="filters">'+tabs.map((r,j)=>btn(r,'bookChange('+from+','+(j-1)+',0)',j-1===filter?'selected':'')).join('')+'</div><div class="pets">'+ids.slice(pageIndex*16,pageIndex*16+16).map(i=>btn('<small>'+rarities[grades[i]]+'</small>'+animals[i]+species[i]+'<small>'+(state.buddy===i?'相棒':state.owned.includes(i)?'×'+state.copies[i]:price(i)+' pt')+'</small>','inspectPet('+i+')','specimen')).join('')+'</div>'+(ids.length?'':'<p>0 / 200</p>')+'<div class="tabs">'+btn('‹','bookChange('+from+','+filter+','+Math.max(0,pageIndex-1)+')','tab')+(pageIndex+1)+' / '+(max+1)+btn('›','bookChange('+from+','+filter+','+Math.min(max,pageIndex+1)+')','tab')+'</div></div>'
+ return '<div id="book'+from+'"><div class="filters">'+tabs.map((r,j)=>btn(r,'bookChange('+from+','+(j-1)+',0)',j-1===filter?'selected':'')).join('')+'</div><div class="pets">'+ids.slice(pageIndex*16,pageIndex*16+16).map(i=>btn('<small>'+rarities[grades[i]]+'</small>'+animals[i]+species[i]+'<small>'+(state.buddy===i?'相棒':state.owned.includes(i)?'×'+state.copies[i]:price(i)+' pt')+'</small>','inspectPet('+i+','+(from?0:1)+')','specimen')).join('')+'</div>'+(ids.length?'':'<p>0 / 200</p>')+'<div class="tabs">'+btn('‹','bookChange('+from+','+filter+','+Math.max(0,pageIndex-1)+')','tab')+(pageIndex+1)+' / '+(max+1)+btn('›','bookChange('+from+','+filter+','+Math.min(max,pageIndex+1)+')','tab')+'</div></div>'
 }
-function bookChange(from,f,p){const el=$('#book'+from);el.outerHTML=bestiary(from,f,p);$('#book'+from).scrollIntoView({block:'start'})}
+function bookChange(from,f,p){bookState[from]=[f,p];const el=$('#book'+from);el.outerHTML=bestiary(from,f,p);$('#book'+from).scrollIntoView({block:'start'})}
 function water(k,t=0){
  state.water??=[0,1,2];state.water[k]=t;save();room(k)
 }

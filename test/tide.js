@@ -3,8 +3,8 @@ const parks=['海辺の分館','氷の海','海底遺跡','深海の神殿','夕
 const levelNow=()=>stages.filter(n=>count()>=n).length-1
 function promenade(){
  const lv=levelNow(),n=count(),goal=stages[lv+1]
- const guests=Array.from({length:2+lv},(_,j)=>'<i style="--pace:'+(14+j%4*2)+'s;--delay:-'+(j*7+2)+'s;--coat:'+['#ec574d','#19bfae','#925fd2','#ffc635'][j%4]+';bottom:'+(j%3*3+3)+'%"><b></b></i>').join('')
- return '<div class="harbor lv'+lv+'" style="--view:'+Math.min(3,lv)%2*100+'% '+(lv>1?100:0)+'%"><div class="signpost">Lv.'+(lv+1)+'　'+visitors()+'人 / 日</div>'+guests+(lv>3?'<div class="lights">'+Array.from({length:lv*3},(_,j)=>'<em style="left:'+j*37%100+'%;top:'+j*17%66+'%;animation-delay:-'+j*.23+'s"></em>').join('')+'</div>':'')+(lv>=5?'<div class="parade">'+animals[20]+(lv===6?animals[188]+animals[190]:'')+'</div>':'')+'</div><div class="pier">'+(goal?'次は '+parks[lv+1]+'<strong>'+n+' / '+goal+' 講</strong><progress max="'+goal+'" value="'+n+'"></progress>':'全館オープン　365 / 365 講')+'</div>'
+ const guests=Array.from({length:2+lv},(_,j)=>guest(j,lv)).join('')
+ return '<div class="harbor lv'+lv+'" style="--view:'+Math.min(3,lv)%2*100+'% '+(lv>1?100:0)+'%">'+guests+(lv>3?'<div class="lights">'+Array.from({length:lv*3},(_,j)=>'<em style="left:'+j*37%100+'%;top:'+j*17%66+'%;animation-delay:-'+j*.23+'s"></em>').join('')+'</div>':'')+(lv>=5?'<div class="parade">'+animals[20]+(lv===6?animals[188]+animals[190]:'')+'</div>':'')+'</div><div class="pier"><div class="pierHead"><b>Lv.'+(lv+1)+'</b><span>来場者 '+visitors()+'人 / 日</span></div>'+(goal?'次は '+parks[lv+1]+'<strong>'+n+' / '+goal+' 講</strong><progress max="'+goal+'" value="'+n+'"></progress>':'全館オープン　365 / 365 講')+'</div>'
 }
 function milestone(old){
  const lv=levelNow()
@@ -44,7 +44,7 @@ function studyDesk(){
 }
 function monthBadge(ym){
  const best=state.tests?.[ym]
- return btn('<span>'+ym.slice(5)+'月の実力テスト</span><b>'+(best===undefined?'10問　›':(best>=8?'合格　':'最高 ')+best+' / 10')+'</b>','monthly()','examTag')
+ return btn('<span>'+Number(ym.slice(5))+'月の実力テスト</span><b>'+(best===undefined?'10問　›':(best>=8?'合格　':'最高 ')+best+' / 10')+'</b>','monthly()','examTag')
 }
 function monthly(){
  const passed=lessons.map((_,i)=>i).filter(i=>done(i))
