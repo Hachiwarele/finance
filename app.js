@@ -22,12 +22,25 @@ const btn=(s,act,c='row')=>'<button class="'+c+'" onclick="'+act+'">'+s+'</butto
 const num=i=>String(i+1).padStart(3,'0')
 function show(body,t=1,cls='page'){
  tab=t;main.className=cls;main.innerHTML=body
- $('nav').innerHTML=list.map((v,i)=>btn('<i style="background-position:'+ [2.6,13.2,23,33.6,44.4][i]+'% 98.2%"></i>'+v,'go('+i+')',i===t?'active':'')).join('')
+ $('nav').innerHTML=list.map((v,i)=>btn(icon(i)+v,'go('+i+')',i===t?'active':'')).join('')
  scrollTo(0,0)
 }
 function page(title,html,t=1,caption='マネリウム　/　'+list[t]){show('<header><small>'+caption+'</small><h1>'+title+'</h1></header>'+html,t)}
 function go(i){[home,study,tank,shop,log][i]()}
-const animals=['🐠','🐡','🐢','🐙','🐬','🦀','🦑','🐳']
+const drawings=[
+'<path fill="#fff" d="M7 17h26v18H7z"/><path fill="#ff7264" d="M2 18 20 3l18 15-4 5-14-12L6 23z"/><path fill="#65def6" d="M16 35V24h8v11"/>',
+'<path fill="#60cefc" d="M2 9q10-6 18 1 8-7 18-1v26q-10-5-18 0-8-5-18 0z"/><path fill="white" d="M5 5q7-4 15 2 8-6 15-2v24q-7-4-15 2-8-6-15-2z"/><path stroke="#0186bd" d="M10 12l5 1m-5 5 5 1m10-6 5-1m-5 7 5-1"/><path d="M20 7v23"/>',
+'<path fill="#ff7d45" d="M29 20q13-14 9 2 3 15-9 4"/><ellipse cx="17" cy="22" rx="15" ry="12" fill="#ff8546"/><path d="M14 11q9 10 0 22m9-21q9 10 0 20" stroke="white" stroke-width="4"/><circle cx="9" cy="21" r="1.6"/><circle cx="6" cy="6" r="3" fill="#82eafa" stroke="#049ac9"/>',
+'<path fill="#ffe2a3" d="M5 14h30v21H5z"/><path fill="#91edff" d="M10 22h9v13h-9zm14 0h7v7h-7z"/><path fill="white" d="M8 4h24l6 11q-4 8-9 1-4 7-9 0-4 7-9 0-5 7-9-1z"/><path fill="#ff715b" d="M8 4h6l-3 12q-5 7-9-1zm10 0h5l2 12q-4 7-9 0zM28 4h4l6 11q-4 8-9 1z"/>',
+'<rect x="6" y="6" width="28" height="31" rx="4" fill="white"/><rect x="13" y="3" width="14" height="7" rx="3" fill="#ffd360"/><path stroke="#039eab" d="m11 17 3 3 4-6m-7 13 3 3 4-6"/><path d="M22 18h7m-7 10h7"/>',
+'<path d="M4 23C1 0 39 0 36 23Q20 31 4 23Z" fill="#b8f7ff"/><path d="M10 27q2 4-3 7m10-7q3 5-1 10m8-10q-2 5 3 9m3-10q0 5 5 6"/><path d="M20 13c-10 4-4-9 0 0 5-9 10 4 0 0q4 8 0 5t0-5" stroke="#ff5380"/><path d="M12 20v1m16-1v1m-10 0q2 3 4 0"/>',
+'<circle cx="20" cy="20" r="13" fill="#c4eafa" stroke-width="5" stroke-dasharray="6 4"/><circle cx="20" cy="20" r="6" fill="white"/>',
+'<circle cx="20" cy="20" r="17" stroke="#a25714" fill="#ffce36"/><circle cx="20" cy="20" r="12" fill="#ffad12" stroke="#fff18b"/><path fill="#fffacf" stroke="none" d="m20 9 3 8 7 3-7 3-3 8-3-8-7-3 7-3z"/>',
+'<path fill="#ffaaba" d="M14 35 2 19Q1 10 9 11 12 4 17 7q4-6 9 1 7-1 7 5 8 2 4 10L25 35z"/><path stroke="white" d="m9 14 8 15m2-19 1 19m10-17-7 17"/>'
+]
+const icon=i=>'<svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="#0a2148" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+drawings[i]+'</svg>'
+const species=['クマノミ','フグ','ウミガメ','タコ','イルカ','カニ','イカ','クジラ']
+const animals=species.map((name,i)=>'<span role="img" aria-label="'+name+'" class="pet p'+i+'"></span>')
 let lastHour
 function home(){
  lastHour=date().slice(0,13)
@@ -35,9 +48,9 @@ function home(){
  const [img,x,lx,sea,sky]=[null,[3,0,0,'#9ce1ff','#89d6ef'],[2,0,0,'#2acff3','#70edff'],[3,50,42.2,'#e199b7','#9574dc'],[2,100,73,'#031d46','#063466'],[3,100,84.4,'#031934','#0e3463']][n]
  let i=today();if(!lessons[i])i=Math.max(0,lessons.findIndex((_,j)=>!done(j)))
  const d=done(i),night=n>=4
- show(`<div style="--img:url(${img}.webp);--size:${img*100}cqw;--x:${x}%;--lx:${lx}%;--sea:${sea};--sky:${sky};--ink:${night?'white':'#071b43'};--paper:${night?'#052153':'white'}" class="home">
- <div class="hero"><div class="hud"><div class="logo" aria-label="マネリウム"></div><button class="gear" aria-label="設定" onclick="settings()">⚙</button><div class="wallet"><b>🪙 ${state.coins}</b><b>🐚 ${Math.floor(count()/5)}</b></div><div class="level">Lv.${1+Math.floor(count()/3)} <progress value="${count()%3}" max="3"></progress></div></div>
- ${state.owned.map(k=>'<span class="fish" style="top:'+(28+k%4*15)+'%;left:'+(3+Math.floor(k/4)*17)+'%">'+animals[k]+'</span>').join('')}
+ show(`<div style="--img:url(${img}.webp);--size:${img*100}cqw;--x:${x}%;--lx:${lx}%;--sea:${sea};--sky:${sky};--ink:${night?'white':'#071b43'};--paper:${night?'#052153':'white'}" class="home tone${n}">
+ <div class="hud"><div class="logo" >${icon(5)}マネリウム</div><button class="gear" aria-label="設定" onclick="settings()">${icon(6)}</button><div class="wallet"><b>${icon(7)} ${state.coins}</b><b>${icon(8)} ${Math.floor(count()/5)}</b></div><div class="level">Lv.${1+Math.floor(count()/3)} <progress value="${count()%3}" max="3"></progress></div></div><div class="hero">
+ ${state.owned.map(k=>'<span class="fish" style="top:'+(6+k%4*21)+'%;left:'+(3+Math.floor(k/4)*17)+'%">'+animals[k]+'</span>').join('')}
  <button class="booth" aria-label="入館料を受け取る" onclick="tank()"></button></div>
  <div><div class="ticket"><b>No.${num(i)}<br>/ 365</b><div>1月${i+1}日　${i===today()?'今日の授業':'1月の授業'}<strong>${lessons[i].title}${d?' ✓':''}</strong></div></div>
  ${btn(d?'学習済み ✓':'学習する ▶','lesson('+i+')',d?'primary mint':'primary')}</div></div>`,0,'')
@@ -100,14 +113,26 @@ function tank(){
 }
 function collect(){const c=cash();state.coins+=c;state.clock+=c===120?Date.now()-state.clock:c*600000;save();tank()}
 function shop(){
- page('ショップ　🪙 '+state.coins,'<p>選んで迎えると30コイン。ガチャは未入手の仲間から同じ確率で1匹が来ます。</p>'+btn('ガチャを引く　20コイン','buy(-1)','primary')+animals.map((v,i)=>btn(v+'　'+['クマノミ','フグ','ウミガメ','タコ','イルカ','カニ','イカ','クジラ'][i]+'　'+(state.owned.includes(i)?'入手済み':'30コイン'),'buy('+i+')')).join(''),3)
+ const remaining=8-state.owned.length
+ const action=!remaining?'<h2>全8種類、そろったよ！</h2>':state.coins>=20?
+ btn('ガチャを回す　'+icon(7)+' 20','buy(-1)','primary draw'):
+ '<p>あと'+(20-state.coins)+'コインで1回まわせるよ</p>'+btn(cash()?'入館料を受け取る':'授業でコインを集める',cash()?'tank()':'study()','primary draw')
+ show('<div class="shopTop"><h1>海のなかまガチャ</h1><b>'+icon(7)+state.coins+'</b></div><div class="machine" role="img" aria-label="クラゲのカプセルマシン"></div><div class="counter">'+action+
+ (remaining?'<small>1回20コイン ・ 未入手の'+remaining+'種から均等に抽選</small>':'')+'</div>'+
+ '<div class="shelf"><h2>選んでお迎え <small>'+state.owned.length+' / 8</small></h2><div class="pets">'+animals.map((art,i)=>{
+ const owned=state.owned.includes(i)
+ return '<button '+(owned?'disabled':'onclick="inspectPet('+i+')"')+'>'+art+species[i]+'<small>'+(owned?'お迎え済み':icon(7)+' 30')+'</small></button>'
+ }).join('')+'</div></div>',3,'store')
+}
+function inspectPet(i){
+ page(species[i],'<div class="portrait">'+animals[i]+'</div>'+(state.coins>=30?btn('30コインでお迎えする','buy('+i+')','primary'):'<p>あと'+(30-state.coins)+'コイン必要です。</p>')+btn('ショップに戻る','shop()'),3)
 }
 function buy(i){
- const pool=animals.map((_,j)=>j).filter(j=>!state.owned.includes(j)),cost=i<0?20:30
- if(!pool.length||state.owned.includes(i))return
- if(state.coins<cost)return alert('授業や入館受付でコインを集めよう！')
- if(i<0)i=pool[Math.floor(Math.random()*pool.length)]
- state.owned.push(i);state.coins-=cost;save();page('新しい仲間！','<article style="text-align:center;font-size:72px">'+animals[i]+'</article>'+btn('水槽を見る','home()','primary'),3)
+ const pool=animals.map((_,j)=>j).filter(j=>!state.owned.includes(j)),random=i<0,cost=random?20:30
+ if(!pool.length||state.owned.includes(i)||state.coins<cost)return
+ if(random)i=pool[Math.floor(Math.random()*pool.length)]
+ state.owned.push(i);state.coins-=cost;save()
+ show('<section class="prize '+(random?'roll':'')+'"><div class="capsule"></div><div class="reveal"><p>新しい仲間がやってきた！</p><div class="portrait">'+animals[i]+'</div><h1>'+species[i]+'</h1>'+btn('水槽で会う','home()','primary mint')+btn('ショップに戻る','shop()','plain')+'</div></section>',3,'store')
 }
 function log(){
  page('チケットアルバム','<article>学習日数　'+state.days.length+'日<br>集めた入場券　'+count()+' / 365枚<br>1月の最高点合計　'+Object.values(state.scores).reduce((a,b)=>a+b,0)+' / 155</article><h2>1月の入場券</h2><div class="grid">'+lessons.map((_,i)=>btn((i+1)+'日'+(done(i)?'<br>'+state.scores[i]+'/5':''),'lesson('+i+')',done(i)?'done':'')).join('')+'</div>'+btn('設定・バックアップ','settings()'),4)
