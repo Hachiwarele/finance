@@ -98,8 +98,9 @@ function home(){
  const [img,x,lx,sea,sky]=[null,[3,0,0,'#9ce1ff','#89d6ef'],[2,0,0,'#2acff3','#70edff'],[3,50,42.2,'#e199b7','#9574dc'],[2,100,73,'#031d46','#063466'],[3,100,84.4,'#031934','#0e3463']][n]
  login()
  const id=nextLesson(),d=id<0,i=d?lessons.length-1:id,night=n>=4
- show(`<div style="--img:url(../${img}.webp);--size:${img*100}cqw;--x:${x}%;--lx:${lx}%;--sea:${sea};--sky:${sky};--ink:${night?'white':'#071b43'};--paper:${night?'#052153':'white'}" class="home tone${n}">
+ show(`<div style="--lx:${lx}%;--sea:${sea};--sky:${sky};--ink:${night?'white':'#071b43'};--paper:${night?'#052153':'white'}" class="home tone${n}">
  <div class="hud">${wordmark(n)}<button class="gear" aria-label="設定" onclick="settings()">${icon(6)}</button><div class="wallet"><b>${icon(7)} ${state.coins}</b><b>${icon(8)} ${state.points}</b></div><div class="level">Lv.${1+Math.floor(count()/3)} <progress value="${count()%3}" max="3"></progress></div></div><div class="hero">
+ <svg class="habitat" aria-hidden="true" viewBox="${x*(img-1)} 30 100 100" preserveAspectRatio="none"><image href="../${img}.webp" width="${img*100}" height="200" preserveAspectRatio="none"/></svg>
  ${(state.buddy>=0?[state.buddy]:state.owned.slice(-4)).map((k,p)=>'<span class="fish" style="top:'+(6+p%4*21)+'%;left:'+(3+Math.floor(p/4)*17)+'%">'+petArt(k)+'</span>').join('')}
  <button class="booth" aria-label="入館料を受け取る" onclick="tank()"></button></div>
  <div>${dailyBar()}<div class="ticket"><b>No.${num(i)}<br>/ ${lessons.length}</b><div>第1章　${d?'修了':'第'+(i+1)+'講'}<strong>${d?'最後の講まで到達！':lessons[i].title}</strong></div></div>
@@ -416,7 +417,7 @@ function log(t=0){
  const calendar='<div class="pass"><h2>'+streak()+'日連続　 '+state.passed.length+'日合格</h2><div class="tabs">'+btn('‹','monthDelta--;log()','tab')+ym+btn('›','monthDelta++;log()','tab')+'</div><div class="cal">'+[...'日月火水木金土'].map(d=>'<b>'+d+'</b>').join('')+'<i></i>'.repeat(first.getUTCDay())+stamp+'</div><small>• ログイン　緑は合格　★ 課題達成</small></div>'+btn('お守り券 '+state.tickets+'枚　'+(canSave()?'昨日を救済':'昨日の未達時に使用可'),canSave()?'rescue()':'void 0')+'<small>連続記録は1日1コマ合格で更新。ログインと課題は別に記録します。</small>'
  const ability='<article><h2>'+ym+'　正答率 '+(stats[1]?Math.round(100*stats[0]/stats[1])+'%':'—')+'</h2>正解 '+stats[0]+' / '+stats[1]+'問 ・ 学習 '+Math.floor(Object.entries(state.seconds).filter(([d])=>d.startsWith(ym)).reduce((s,[d,v])=>s+v,0)/60)+'分<h2>直近7日間</h2>'+Array.from({length:7},(_,k)=>{const d=dayAt(6-k),a=state.attempts[d],pct=a?Math.round(a.right/a.total*100):0;return '<small>'+d.slice(5)+'　'+(a?pct+'%':'—')+'</small><div class="bar" style="width:'+pct+'%"></div>'}).join('')+'</article><article><h2>海域別の最高点</h2>'+units.map((s,k)=>{const n=lessons.slice(k*5,k*5+5),p=n.reduce((a,l,i)=>a+(state.scores[k*5+i]||0),0);return s+'　'+p+'/'+n.length*5+'<div class="bar" style="width:'+20*p/n.length+'%"></div>'}).join('')+'</article>'
  const album='<article><h2>'+ (count()>=31?'海の研究員':count()>=5?'珊瑚の案内人':'見習い飼育員')+'</h2>'+now.getUTCFullYear()+'年　合格 '+state.passed.filter(d=>d.startsWith(String(now.getUTCFullYear()))).length+'日 ・ 入場券 '+count()+'枚<br>'+[1,5,10,20,31].map(n=>(count()>=n?'🏆':'○')+n+'講').join(' ')+'</article><h2>図鑑　'+state.owned.length+' / 24</h2>'+collection()+'<h2>入場券</h2><div class="grid">'+lessons.map((l,i)=>btn(i+1+'講',done(i)?'lesson('+i+')':'study('+Math.floor(i/5)+')',done(i)?'done':'tab')).join('')+'</div>'
- page('海のパスポート','<div class="tabs">'+['記録','実力','収集'].map((s,i)=>btn(s,'log('+i+')',t===i?'picked':'tab')).join('')+[calendar,ability,album][t]+btn('音・設定・バックアップ','settings()'),4,'テスト版　・　独立保存')
+ page('海のパスポート','<div class="tabs">'+['記録','実力','収集'].map((s,i)=>btn(s,'log('+i+')',t===i?'picked':'tab')).join('')+'</div>'+[calendar,ability,album][t]+btn('音・設定・バックアップ','settings()'),4,'テスト版　・　独立保存')
 }
 let audioCtx,beat=0,region=0
 function tone(freq,delay=0,channel=2){
